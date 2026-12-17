@@ -42,18 +42,6 @@
       "completedByName": "鈴木"
     },
     {
-      "code": "P098973",
-      "type": "Machine",
-      "name": "機械名取得待ち",
-      "maker": "",
-      "model": "P098973",
-      "stdHours": 60,
-      "stdBasis": "情報なし（標準60）",
-      "status": "doing",
-      "baseHours": 0,
-      "note": "新規"
-    },
-    {
       "code": "P008960",
       "type": "Machine",
       "name": "横型マシニングセンター",
