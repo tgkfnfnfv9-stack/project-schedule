@@ -13,21 +13,6 @@
       "note": "新規"
     },
     {
-      "code": "P007000",
-      "type": "Machine",
-      "name": "ドリリングセンター",
-      "maker": "ファナック",
-      "model": "α-T10C",
-      "stdHours": 55,
-      "stdBasis": "ドリリング/セル 25+0.06×X（X500）",
-      "status": "done",
-      "baseHours": 0,
-      "note": "完了（管理者）",
-      "completedAt": "2026-12-17",
-      "completedBy": "kanri",
-      "completedByName": "管理者"
-    },
-    {
       "code": "P009000",
       "type": "Machine",
       "name": "ドリリングセンター",
@@ -288,26 +273,6 @@
       "personId": "kanri",
       "personName": "管理者",
       "code": "P008000",
-      "hours": 8
-    },
-    {
-      "id": "mxr4qc3nlenwt",
-      "personId": "kanri",
-      "personName": "管理者",
-      "hours": 8,
-      "when": "2026-12-17 14:39",
-      "code": "P007000"
-    },
-    {
-      "when": "2026-12-17 14:39",
-      "code": "P007000",
-      "id": "mxr4qc3nk610m",
-      "personId": "timee",
-      "personName": "タイミー",
-      "by": "kanri",
-      "byName": "管理者",
-      "count": 1,
-      "each": 8,
       "hours": 8
     },
     {
