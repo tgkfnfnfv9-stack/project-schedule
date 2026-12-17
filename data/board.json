@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009431",
+      "type": "Machine",
+      "name": "立型マシニングセンター",
+      "maker": "OKK",
+      "model": "VM4Ⅲ",
+      "stdHours": 70,
+      "stdBasis": "マシニング 40+0.05×X（X630）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "baseHours": 110,
       "code": "P008993",
       "maker": "森精機",
@@ -128,7 +140,16 @@
       "active": true
     }
   ],
-  "records": [],
+  "records": [
+    {
+      "id": "mxr8os8x5sha4",
+      "personId": "sanjay",
+      "personName": "サンジェイ",
+      "hours": 8,
+      "when": "2026-12-17 16:30",
+      "code": "P009431"
+    }
+  ],
   "settings": {
     "otherTasks": [
       "片付け・整理"
