@@ -315,14 +315,6 @@
       "count": 1,
       "each": 4,
       "hours": 4
-    },
-    {
-      "id": "mxr5pb8q5rlxd",
-      "when": "2026-12-17 15:06",
-      "personId": "kanri",
-      "personName": "管理者",
-      "code": "P009430",
-      "hours": 8
     }
   ],
   "settings": {
