@@ -140,7 +140,6 @@ button:disabled{opacity:.5}
 <input id="newName" placeholder="名前">
 <input id="newId" placeholder="ログインID">
 <select id="newRole"><option value="worker">掃除班</option><option value="admin">管理側</option></select>
-<select id="newGroup"></select>
 </div>
 <div class="row"><button class="primary" id="addPersonBtn" type="button">人を追加</button></div>
 </div>
@@ -199,14 +198,12 @@ button:disabled{opacity:.5}
 var OWNER='tgkfnfnfv9-stack',REPO='project-schedule',BRANCH='main',PATH='data/board.json';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO;
 var board=null,me=null,tab='board',detail=null,kind='Machine',kindQuery='',logPerson='',logGroup='',logLimit=50;
-/* 所属（本庄・プラザ・工具） */
+/* 場所はコードの頭文字で決まる：P=プラザ、H=本庄、それ以外=工具（その他の作業はコードなし） */
 var GROUPS=['本庄','プラザ','工具'];
-function groupList(){var g=board&&board.settings.groups;return (g&&g.length)?g:GROUPS;}
-function groupOf(id){var p=board.people.filter(function(x){return x.id===id;})[0];return p&&p.group||'';}
-function recGroup(r){return groupOf(r.personId===TIMEE?r.by:r.personId);}
+function codeGroup(code){var c=String(code||'').charAt(0).toUpperCase();if(!c)return '';return c==='P'?'プラザ':(c==='H'?'本庄':'工具');}
+function recGroup(r){return codeGroup(r.code);}
 function groupOptions(sel,first){
- var list=groupList().slice();if(sel&&list.indexOf(sel)<0)list.push(sel);
- return '<option value="">'+first+'</option>'+list.map(function(g){return '<option'+(g===sel?' selected':'')+'>'+esc(g)+'</option>';}).join('');
+ return '<option value="">'+first+'</option>'+GROUPS.map(function(g){return '<option'+(g===sel?' selected':'')+'>'+esc(g)+'</option>';}).join('');
 }
 var HOURS=[];for(var hh=0.5;hh<=8;hh+=0.5)HOURS.push(hh);
 function $(id){return document.getElementById(id);}
@@ -730,7 +727,8 @@ function renderLog(){
  $('logFilterRow').className=isAdmin?'row':'row hidden';
  if(isAdmin){
   $('logGroup').innerHTML=groupOptions(logGroup,'全体');
-  $('logPerson').innerHTML='<option value="">'+(logGroup?esc(logGroup)+'の全員':'全員')+'</option>'+board.people.filter(function(p){return !logGroup||p.group===logGroup;}).map(function(p){
+  var inGroup={};board.records.forEach(function(r){if(!logGroup||recGroup(r)===logGroup)inGroup[r.personId]=true;});
+  $('logPerson').innerHTML='<option value="">'+(logGroup?esc(logGroup)+'の全員':'全員')+'</option>'+board.people.filter(function(p){return !logGroup||inGroup[p.id]||p.id===logPerson;}).map(function(p){
    return '<option value="'+esc(p.id)+'"'+(p.id===logPerson?' selected':'')+'>'+esc(p.name)+'（'+esc(p.id)+'）</option>';
   }).join('')+'<option value="'+TIMEE+'"'+(logPerson===TIMEE?' selected':'')+'>タイミー</option>';
  }
@@ -822,12 +820,11 @@ function editOther(b,idx,orig){
 }
 function activeAdmins(b){return b.people.filter(function(p){return p.role==='admin'&&p.active;});}
 function renderSettings(){
- $('newGroup').innerHTML=groupOptions($('newGroup').value,'所属なし');
  $('people').innerHTML=board.people.map(function(p){
   var used=board.records.some(function(r){return r.personId===p.id;});
   var self=p.id===me.id;
   return '<div class="rec"><span><b>'+esc(p.name)+'</b>（'+esc(p.id)+'）'+(p.role==='admin'?' 管理側':' 掃除班')+(p.active?'':' <b style="color:#c62800">停止中</b>')
-  +'<br><select class="sm" data-group="'+esc(p.id)+'" style="flex:0 0 auto;min-width:0;width:auto;margin-top:4px">'+groupOptions(p.group||'','所属なし')+'</select></span>'
+  +'</span>'
   +'<span><button type="button" class="sm" data-rename="'+esc(p.id)+'">名前</button> '
   +(self?'':'<button type="button" class="sm" data-person="'+esc(p.id)+'">'+(p.active?'停止':'再開')+'</button> ')
   +(self||used?'':'<button type="button" class="sm danger" data-delperson="'+esc(p.id)+'">消す</button>')+'</span></div>';
@@ -860,14 +857,6 @@ function renderSettings(){
     var p=latest.people.filter(function(x){return x.id===id;})[0];if(!p)return;
     if(p.active&&p.role==='admin'&&activeAdmins(latest).length<=1)throw new Error('管理側が誰もいなくなるので停止できません。');
     p.active=!p.active;
-   });render();
-  });
- };});
- document.querySelectorAll('[data-group]').forEach(function(sel){sel.onchange=function(){
-  var id=sel.getAttribute('data-group'),g=sel.value;
-  guarded(sel,async function(){
-   await saveBoard('所属を変更: '+id+' '+(g||'なし'),function(latest){
-    var q=latest.people.filter(function(x){return x.id===id;})[0];if(!q)return;if(g)q.group=g;else delete q.group;
    });render();
   });
  };});
@@ -1147,7 +1136,7 @@ $('clearTokenBtn').onclick=function(){
 };
 $('addPersonBtn').onclick=function(){
  var btn=this;
- var name=$('newName').value.trim(),id=$('newId').value.trim().toLowerCase(),role=$('newRole').value,group=$('newGroup').value;
+ var name=$('newName').value.trim(),id=$('newId').value.trim().toLowerCase(),role=$('newRole').value;
  if(!name||!id){alert('名前とログインIDを入れてください。');return;}
  if(!/^[a-z0-9_.-]{2,20}$/.test(id)){alert('ログインIDは半角英数字（2〜20文字）にしてください。');return;}
  if(id===TIMEE){alert('「timee」はタイミー用なので使えません。');return;}
@@ -1155,7 +1144,7 @@ $('addPersonBtn').onclick=function(){
  guarded(btn,async function(){
   await saveBoard('人を追加: '+id,function(latest){
    if(latest.people.some(function(p){return p.id===id;}))throw new Error('そのIDは既にあります。');
-   var np={id:id,name:name,role:role,active:true};if(group)np.group=group;latest.people.push(np);
+   latest.people.push({id:id,name:name,role:role,active:true});
   });
   $('newName').value='';$('newId').value='';render();
  });
@@ -1214,7 +1203,7 @@ $('changeCommonBtn').onclick=function(){changePassword(this,'common','newCommonP
 $('changeAdminBtn').onclick=function(){changePassword(this,'admin','newAdminPw');};
 $('changeCompleteBtn').onclick=function(){changePassword(this,'complete','newCompletePw');};
 $('csvBtn').onclick=function(){
- var rows=[['日時','登録者ID','登録者','所属','区分','在庫コード','機械名','メーカー','型式','作業','内容','時間']].concat(board.records.map(function(r){
+ var rows=[['日時','登録者ID','登録者','場所','区分','在庫コード','機械名','メーカー','型式','作業','内容','時間']].concat(board.records.map(function(r){
   var m=findMachine(board,r.code)||{};
   if(isOther(r))return [r.when,r.personId,personLabel(r),recGroup(r),'その他','','','','',r.task||'',r.note||'',r.hours];
   return [r.when,r.personId,personLabel(r),recGroup(r),'掃除',r.code,m.name||'',m.maker||'',m.model||'','','',r.hours];
