@@ -197,8 +197,7 @@
     "adminPasswordHash": "c23c1e1ac83277c53b9efbff65b20ff64922d6b052f1b985e9e25ef0d9fd98df",
     "commonPasswordHash": "136a373c4f697651911dc701e661413ce27660fac65ea271ed3cd7afbd5f727f",
     "otherTasks": [
-      "片付け・整理",
-      "その他"
+      "片付け・整理"
     ]
   },
   "version": 1
