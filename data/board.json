@@ -84,11 +84,12 @@
       "name": "立型マシニングセンター",
       "maker": "OKK",
       "model": "VM4Ⅲ",
-      "stdHours": 70,
-      "stdBasis": "マシニング 40+0.05×X（X630）",
+      "stdHours": 96,
+      "stdBasis": "手で設定・鈴木",
       "status": "doing",
       "baseHours": 0,
-      "note": "新規"
+      "note": "新規",
+      "stdOverride": true
     }
   ],
   "people": [
