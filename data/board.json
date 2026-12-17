@@ -188,12 +188,6 @@
       "name": "鈴木",
       "role": "worker",
       "active": true
-    },
-    {
-      "id": "mizusawa",
-      "name": "瑞澤",
-      "role": "worker",
-      "active": true
     }
   ],
   "records": [
@@ -219,14 +213,6 @@
       "personId": "kanri",
       "personName": "管理者",
       "code": "P008000",
-      "hours": 8
-    },
-    {
-      "id": "mxr44v5888946",
-      "when": "2026-12-17 14:22",
-      "personId": "suzuki",
-      "personName": "鈴木",
-      "code": "P009000",
       "hours": 8
     }
   ],
