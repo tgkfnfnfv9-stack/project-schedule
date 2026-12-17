@@ -344,20 +344,25 @@ function numAfter(spec,keys,min,max){
 }
 
 /* 工具班が管理する小型機・測定器（分類と目安の両方で使う） */
-var SMALL_RE=/ボール盤|タッピング盤|工具研削盤|ペンチレース|溶接機|グラインダー|面取り機|小型切断機|カシメ機|ねじ切り機|レーザーマーカー|ポジショナー|複合フライス|卓上/;
+var SMALL_RE=/ボール盤|タッピング盤|工具研削盤|ドリル研削|刃物研削|ペンチレース|溶接機|グラインダー|面取り機|小型切断機|カシメ機|ねじ切り機|レーザーマーカー|ポジショナー|複合フライス|卓上/;
 var MEASURE_RE=/投影機|画像測定|真円度|顕微鏡|三次元測定|形状測定|ツールプリセッタ|硬度計|測定機|測定器/;
+/* 機械ではない物：周辺機器（標準8）と小物（標準4） */
+function isItem(name){return ITEM_RE.test(name)&&!/盤|機|センター/.test(name);}
+var PERIPH_RE=/チラー|オイルクーラー|集塵機|ミストコレクタ|クーラント|ロータリーテーブル|円テーブル|割出|インデックス|変圧器|トランス|油圧ユニット|ポンプ|コンベア|バーフィーダ|ローダー|発電機/;
+var ITEM_RE=/チャック|バイス|万力|コレット|ホルダ|ツーリング|アーバ|治具|ゲージ|ノギス|マイクロメータ|ダイヤル|ブロック|定盤|工具|刃物|カッター|エンドミル|ドリル|タップ|クランプ|ジャッキ|マグネット|作業台|台車|ワゴン|キャビネット|ラック|棚|モーター|スピンドル|ヘッド|アタッチメント|部品/;
 function kindOf(x){
  var code=((x&&x.code)||'').toUpperCase();
  if(code.charAt(0)==='H'||code.charAt(0)==='P')return 'Machine';
  if(code.charAt(0)==='A'||code.charAt(0)==='C')return 'Tool';
  var name=((x&&x.name)||'').replace(/\s/g,'');
  if(MEASURE_RE.test(name))return 'Tool';
- if(SMALL_RE.test(name))return 'Tool';
+ if(SMALL_RE.test(name)||PERIPH_RE.test(name)||isItem(name))return 'Tool';
  if(x&&x.type==='Tool')return 'Tool';
  return 'Machine';
 }
-function estimateStd(info){
- if(!info)return {hours:60,basis:'情報なし（標準60）'};
+function estimateStd(info,code){
+ var small=/^[AC]/i.test(code||'');
+ if(!info)return small?{hours:4,basis:'工具・小物（情報なし・標準4）'}:{hours:60,basis:'情報なし（標準60）'};
  var name=(info.name||'').replace(/\s/g,'');
  var spec=normSpec(info.spec);
  var strokeX=numAfter(spec,['ストロークX','ｽﾄﾛｰｸX','ストローク\\s*X','X軸ストローク','Xストローク','X軸移動量','移動量\\s*X','X軸','左右'],100,8000);
@@ -371,15 +376,17 @@ function estimateStd(info){
  if(SMALL_RE.test(name))return {hours:12,basis:'小型機（標準12）'};
  if(/投影機|画像測定|真円度|顕微鏡|三次元測定|形状測定|ツールプリセッタ|硬度計/.test(name)||(info.type!=='Tool'&&MEASURE_RE.test(name)))
   return {hours:16,basis:'測定機器（標準16）'};
- if(info.type==='Tool'&&!/フライス|旋盤|研削/.test(name))
-  return {hours:4,basis:'工具（標準4）'};
+ if(PERIPH_RE.test(name))return {hours:8,basis:'周辺機器（標準8）'};
+ if(isItem(name))return {hours:4,basis:'小物（標準4）'};
+ if((info.type==='Tool'||small)&&!/フライス|旋盤|研削|マシニング|ドリリング|放電|ワイヤー/.test(name))
+  return {hours:4,basis:'工具・小物（標準4）'};
  function formula(base,coef,v,def,min,max){if(!v)return def;var h=Math.round((base+coef*v)/5)*5;return Math.max(min,Math.min(max,h));}
  if(/横[型形]マシニング/.test(name))
   return {hours:formula(55,0.06,strokeX,115,70,200),basis:'横型マシニング 55+0.06×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
  if(/マシニングセンター|マシニングセンタ/.test(name))
   return {hours:formula(40,0.05,strokeX,90,50,180),basis:'マシニング 40+0.05×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
  if(/ドリリング|タッピングセンター|セルセンター|高速加工機/.test(name))
-  return {hours:formula(25,0.06,strokeX,70,35,110),basis:'ドリリング/セル 25+0.06×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
+  return {hours:formula(45,0.05,strokeX,75,55,120),basis:'ドリリング/セル 45+0.05×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
  if(/複合.*旋盤|NC旋盤|ＮＣ旋盤|自動盤/.test(name)){
   var h=formula(35,0.09,Math.max(swing,center/2),75,40,140);
   return {hours:h,basis:'NC旋盤 35+0.09×振り'+(swing?'（振り'+swing+'）':'')+(center?'（心間'+center+'）':'')+(!swing&&!center?'（大きさ不明→標準）':'')};
@@ -388,8 +395,8 @@ function estimateStd(info){
  if(/放電/.test(name))return {hours:formula(25,0.07,strokeX,60,35,110),basis:'放電 25+0.07×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
  if(/横中ぐり/.test(name))return {hours:formula(60,0.06,strokeX,130,90,240),basis:'横中ぐり 60+0.06×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
  if(/研削|研磨|ホーニング/.test(name)){
-  var gh=formula(30,0.05,Math.max(table,center),65,35,140);
-  return {hours:gh,basis:'研削/研磨 30+0.05×大きさ'+(table?'（テーブル'+table+'）':'')+(center?'（心間'+center+'）':'')+(!table&&!center?'（大きさ不明→標準）':'')};
+  var gh=formula(15,0.05,Math.max(table,center),45,25,120);
+  return {hours:gh,basis:'研削/研磨 15+0.05×大きさ'+(table?'（テーブル'+table+'）':'')+(center?'（心間'+center+'）':'')+(!table&&!center?'（大きさ不明→標準）':'')};
  }
  if(/プレス|シャーリング|ベンダー|レーザー|タレットパンチ/.test(name))
   return {hours:formula(30,0.35,ton,60,30,150),basis:'板金 30+0.35×トン数'+(ton?'（'+ton+'t）':'（大きさ不明→標準）')};
@@ -407,15 +414,16 @@ function estimateStd(info){
 var STD_TABLE=[
  ['横型マシニングセンター','55 + 0.06 × Xストローク'],
  ['マシニングセンター','40 + 0.05 × Xストローク'],
- ['ドリリング・セルセンター','25 + 0.06 × Xストローク'],
+ ['ドリリング・セルセンター','45 + 0.05 × Xストローク（最低55）'],
  ['NC旋盤・複合旋盤','35 + 0.09 × 振り（心間は半分で計算）'],
  ['ワイヤーカット','30 + 0.06 × Xストローク'],
  ['放電加工機','25 + 0.07 × Xストローク'],
  ['横中ぐり盤','60 + 0.06 × Xストローク'],
- ['研削・研磨','30 + 0.05 × テーブル/心間'],
+ ['研削・研磨','15 + 0.05 × テーブル/心間'],
  ['板金（プレス等）','30 + 0.35 × トン数'],
  ['汎用機','12 + 0.025 × テーブル/心間/振り'],
- ['測定機器16 / コンプレッサー20 / 小型機12 / 工具4 / その他機械40','大きさが取れない時はカテゴリ標準。ストロークが無い時はテーブルサイズ×0.75で代用']
+ ['測定機器16 / コンプレッサー20 / 小型機12 / その他機械40','大きさが取れない時はカテゴリ標準。ストロークが無い時はテーブルサイズ×0.75で代用'],
+ ['周辺機器8（チラー・集塵機・ロータリーテーブル等）/ 小物4（チャック・バイス・治具・工具等）','機械ではない物。コードがA・Cで始まる物も小物扱い。工具タブに出ます']
 ];
 var DEFAULT_TASKS=['場内清掃','片付け・整理','運搬・移動','段取り・準備','応援','その他'];
 var regMode='machine';
@@ -454,7 +462,7 @@ function taskOptions(sel){
 }
 function findMachine(b,code){return b.machines.filter(function(x){return x.code===code;})[0];}
 function newMachine(code,info){
- var std=estimateStd(info);
+ var std=estimateStd(info,code);
  return {code:code,type:kindOf({code:code,name:info?info.name:'',type:info?info.type:''}),
   name:info&&info.name?info.name:'機械名取得待ち',maker:info?info.maker:'',model:info&&info.model?info.model:code,
   stdHours:std.hours,stdBasis:std.basis,status:'doing',baseHours:0,note:'新規'};
@@ -462,7 +470,7 @@ function newMachine(code,info){
 /* 機械名が取れていなかった機械に後から情報を入れる */
 function fillPending(m,info){
  if(!m||!info||!info.name||m.name!=='機械名取得待ち')return;
- var std=estimateStd(info);
+ var std=estimateStd(info,m.code);
  m.name=info.name;m.maker=info.maker;if(info.model)m.model=info.model;
  m.type=kindOf({code:m.code,name:info.name,type:info.type});
  if(!m.stdOverride){m.stdHours=std.hours;m.stdBasis=std.basis;}
@@ -878,7 +886,7 @@ function showMachine(){
  $('msg').textContent=m?m.model+'（'+pct(m)+'%）':'機械情報を確認しています…';
  fetchKkmt(code).then(function(info){
   if($('code').value!==code)return;
-  $('msg').textContent=info.name+' '+info.maker+' '+info.model+(m?'（'+pct(m)+'%）':'（新しい機械・目安'+estimateStd(info).hours+'人時間）');
+  $('msg').textContent=info.name+' '+info.maker+' '+info.model+(m?'（'+pct(m)+'%）':'（新規・目安'+estimateStd(info,code).hours+'人時間）');
  }).catch(function(){
   if($('code').value!==code)return;
   $('msg').textContent=m?m.model+'（'+pct(m)+'%）':'新しい機械として追加されます。';
