@@ -854,12 +854,17 @@ $('scanBtn').onclick=async function(){
   $('msg').textContent='カメラが使えませんでした。許可を確認するか、コードを手入力してください。';
  }
 };
+function storeTypedToken(){
+ var v=$('token').value.trim();if(!v)return false;
+ localStorage.setItem('ps_github_token',v);$('token').value='';render();return true;
+}
 $('saveTokenBtn').onclick=function(){
- var v=$('token').value.trim();if(!v)return;
- localStorage.setItem('ps_github_token',v);$('token').value='';$('tokenMsg').textContent='保存しました。「確認」で使えるか確かめられます。';render();
+ if(!storeTypedToken()){$('tokenMsg').textContent='鍵を貼り付けてから押してください。';return;}
+ $('testTokenBtn').onclick.call($('testTokenBtn'));
 };
 $('testTokenBtn').onclick=function(){
  var btn=this;
+ storeTypedToken();
  if(!token()){$('tokenMsg').textContent='この端末には鍵がありません。';return;}
  $('tokenMsg').textContent='確認しています…';
  guarded(btn,async function(){
@@ -869,7 +874,8 @@ $('testTokenBtn').onclick=function(){
    var info=await res.json();
    await readRemote();
    var canWrite=!info.permissions||info.permissions.push;
-   $('tokenMsg').textContent=canWrite?'鍵は使えます（読み取りOK）。登録して保存されるかも確認してください。':'読み取りはできますが、書き込み権限がありません。Contents: Read and write にしてください。';
+   if(canWrite)await refresh();
+   $('tokenMsg').textContent=canWrite?'保存しました。鍵は使えます。工程表で登録できます。':'読み取りはできますが、書き込み権限がありません。Contents: Read and write にしてください。';
   }catch(e){$('tokenMsg').textContent=e.message;}
  });
 };
