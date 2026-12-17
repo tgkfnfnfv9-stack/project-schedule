@@ -229,7 +229,8 @@ async function saveBoard(message,mutate){
   });
   if(putRes.ok){board=latest;return;}
   if(putRes.status===409||putRes.status===422){await new Promise(function(r){setTimeout(r,400+Math.random()*600);});continue;}
-  if(putRes.status===401||putRes.status===403||putRes.status===404)throw new Error('GitHubへの保存が拒否されました（'+putRes.status+'）。鍵の期限・権限を確認してください。');
+  if(putRes.status===403||putRes.status===404)throw new Error('保存できません（'+putRes.status+'）：鍵に書き込み権限がありません。GitHubの鍵（souji-board）の Contents を Read and write にしてください。');
+  if(putRes.status===401)throw new Error('保存できません（401）：鍵が無効か期限切れです。設定ページで入れ直してください。');
   throw new Error('GitHubへの保存に失敗しました（'+putRes.status+'）。');
  }
  throw new Error('同時に登録が重なりました。少し待ってもう一度登録してください。');
@@ -871,11 +872,15 @@ $('testTokenBtn').onclick=function(){
   try{
    var res=await fetch(API,{headers:apiHeaders(),cache:'no-store'});
    if(!res.ok)throw new Error('鍵が使えません（'+res.status+'）。期限切れか、リポジトリの指定が違います。');
-   var info=await res.json();
-   await readRemote();
-   var canWrite=!info.permissions||info.permissions.push;
-   if(canWrite)await refresh();
-   $('tokenMsg').textContent=canWrite?'保存しました。鍵は使えます。工程表で登録できます。':'読み取りはできますが、書き込み権限がありません。Contents: Read and write にしてください。';
+   var remote=await readRemote();
+   /* 書き込み権限の確認：わざと古いSHAで送る。権限があれば409（何も変わらない）、無ければ403 */
+   var wrongSha=remote.sha==='0000000000000000000000000000000000000000'?'1111111111111111111111111111111111111111':'0000000000000000000000000000000000000000';
+   var w=await fetch(API+'/contents/'+PATH,{method:'PUT',headers:Object.assign(apiHeaders(),{'Content-Type':'application/json'}),
+    body:JSON.stringify({message:'鍵の確認（保存されません）',content:b64encode(JSON.stringify(remote.data,null,2)+'\n'),sha:wrongSha,branch:BRANCH})});
+   if(w.status===403||w.status===404){$('tokenMsg').textContent='読み取りはできますが、書き込み権限がありません。GitHubの鍵（souji-board）の Contents を Read and write にして Update してください。';return;}
+   if(w.status!==409&&w.status!==422&&!w.ok){$('tokenMsg').textContent='書き込みの確認ができませんでした（'+w.status+'）。';return;}
+   await refresh();
+   $('tokenMsg').textContent='保存しました。鍵は使えます（書き込みOK）。工程表で登録できます。';
   }catch(e){$('tokenMsg').textContent=e.message;}
  });
 };
