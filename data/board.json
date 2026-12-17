@@ -234,6 +234,26 @@
       "hours": 8,
       "when": "2026-12-17 14:39",
       "code": "P007000"
+    },
+    {
+      "id": "mxr4qc3nlenwt",
+      "personId": "kanri",
+      "personName": "管理者",
+      "hours": 8,
+      "when": "2026-12-17 14:39",
+      "code": "P007000"
+    },
+    {
+      "when": "2026-12-17 14:39",
+      "code": "P007000",
+      "id": "mxr4qc3nk610m",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "kanri",
+      "byName": "管理者",
+      "count": 1,
+      "each": 8,
+      "hours": 8
     }
   ],
   "settings": {
