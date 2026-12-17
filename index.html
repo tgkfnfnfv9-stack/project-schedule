@@ -58,6 +58,10 @@ button.big{width:100%;padding:17px;font-size:17px}
 .warn b{color:#ff9a3d}
 .sm{padding:8px 11px;font-size:13px;border-radius:11px}
 .danger{color:#c62800;border-color:#f3c3b0}
+.pRow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.pInfo{flex:1;min-width:0}.pInfo b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pInfo span{display:block;font-size:12px;color:#888;font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pBtns{display:flex;gap:6px;flex:0 0 auto}.pBtns button{width:52px;padding:8px 0;font-size:13px;border-radius:11px}.pBtns .ph{visibility:hidden}
 button:disabled{opacity:.5}
 .adminBtns .row button{flex:1}
 .seg{display:flex;gap:4px;background:#f0f0f1;border-radius:12px;padding:4px;margin-bottom:4px}
@@ -823,11 +827,11 @@ function renderSettings(){
  $('people').innerHTML=board.people.map(function(p){
   var used=board.records.some(function(r){return r.personId===p.id;});
   var self=p.id===me.id;
-  return '<div class="rec"><span><b>'+esc(p.name)+'</b>（'+esc(p.id)+'）'+(p.role==='admin'?' 管理側':' 掃除班')+(p.active?'':' <b style="color:#c62800">停止中</b>')
-  +'</span>'
-  +'<span><button type="button" class="sm" data-rename="'+esc(p.id)+'">名前</button> '
-  +(self?'':'<button type="button" class="sm" data-person="'+esc(p.id)+'">'+(p.active?'停止':'再開')+'</button> ')
-  +(self||used?'':'<button type="button" class="sm danger" data-delperson="'+esc(p.id)+'">消す</button>')+'</span></div>';
+  var ph='<button type="button" class="ph" tabindex="-1" aria-hidden="true">-</button>';
+  return '<div class="pRow"><div class="pInfo"><b>'+esc(p.name)+'</b><span>'+esc(p.id)+' ・ '+(p.role==='admin'?'管理側':'掃除班')+(p.active?'':' ・ <em style="color:#c62800;font-style:normal">停止中</em>')+'</span></div>'
+  +'<div class="pBtns"><button type="button" data-rename="'+esc(p.id)+'">名前</button>'
+  +(self?ph:'<button type="button" data-person="'+esc(p.id)+'">'+(p.active?'停止':'再開')+'</button>')
+  +(self||used?ph:'<button type="button" class="danger" data-delperson="'+esc(p.id)+'">消す</button>')+'</div></div>';
  }).join('')+'<div class="msg">記録がある人は「停止」でログインできなくなります（記録は残ります）。記録がない人だけ消せます。</div>';
  $('taskList').innerHTML=taskList().map(function(t){
   return '<div class="rec"><span>'+esc(t)+'</span><button type="button" class="sm danger" data-deltask="'+esc(t)+'">消す</button></div>';
