@@ -170,6 +170,12 @@
       "name": "管理者",
       "role": "admin",
       "active": true
+    },
+    {
+      "id": "suzuki",
+      "name": "鈴木",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
