@@ -106,9 +106,6 @@ button:disabled{opacity:.5}
 <button id="kindMachine" type="button" class="on">機械</button>
 <button id="kindTool" type="button">工具</button>
 </div>
-<div class="row" id="kindSearchRow" style="margin-bottom:10px">
-<input id="kindSearch" placeholder="コード・型式で絞る">
-</div>
 <h2>掃除中</h2><div id="doing"></div>
 <h2>完了</h2><div id="done"></div>
 </div>
@@ -561,7 +558,6 @@ function render(){
  $('whoLabel').textContent=me.name+(isAdmin?'（管理側）':'');
  $('noTokenWarn').className=token()?'warn hidden':'warn';
  $('kindToggle').style.display=isAdmin?'flex':'none';
- $('kindSearchRow').style.display=isAdmin?'flex':'none';
  $('kindMachine').className=kind==='Machine'?'on':'';
  $('kindTool').className=kind==='Tool'?'on':'';
  $('tabSettings').style.display=isAdmin?'':'none';
@@ -822,7 +818,6 @@ $('tabMine').onclick=function(){tab='mine';logLimit=50;render();};
 $('tabSettings').onclick=function(){tab='settings';render();};
 $('kindMachine').onclick=function(){kind='Machine';render();};
 $('kindTool').onclick=function(){kind='Tool';render();};
-$('kindSearch').addEventListener('input',function(){kindQuery=$('kindSearch').value.trim().toUpperCase();renderBoard();bindDetailLinks();});
 $('logPerson').addEventListener('change',function(){logPerson=$('logPerson').value;logLimit=50;render();});
 $('logMoreBtn').onclick=function(){logLimit+=50;render();};
 $('hrs').innerHTML=hourOptions(8);
