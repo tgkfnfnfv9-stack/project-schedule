@@ -63,6 +63,9 @@ button:disabled{opacity:.5}
 .seg{display:flex;gap:4px;background:#f0f0f1;border-radius:12px;padding:4px;margin-bottom:4px}
 .seg button{flex:1;border:0;background:transparent;padding:10px 6px;font-size:14px;border-radius:9px;color:#555}
 .seg button.on{background:#fff;color:#f06400;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.who{display:flex;gap:8px;align-items:center;margin-top:10px}.who>span{font-size:13px;color:#777;font-weight:800}
+.who button{flex:1;padding:11px 8px;border-radius:999px;font-size:15px;color:#777}
+.who button.on{background:#fff3ea;border-color:#f06400;color:#f06400}
 .tag{display:inline-block;font-size:11px;font-weight:900;color:#fff;background:#111;border-radius:6px;padding:2px 6px;margin-right:4px;vertical-align:1px}
 </style>
 </head>
@@ -104,7 +107,8 @@ button:disabled{opacity:.5}
 <div class="row"><select id="task" style="flex:2"></select><select id="hrsOther" class="hoursBox"></select></div>
 <div class="row"><input id="taskNote" placeholder="内容（任意・40文字まで）" maxlength="40" autocomplete="off"></div>
 </div>
-<div class="row" id="timeeRow"><select id="timeeN" style="flex:2"></select><select id="timeeHrs" class="hoursBox hidden"></select></div>
+<div class="who"><span>だれ</span><button id="whoMe" type="button" class="on">✓ 自分</button><button id="whoTimee" type="button">タイミー</button></div>
+<div class="row hidden" id="timeeRow"><select id="timeeN" style="flex:2"></select><select id="timeeHrs" class="hoursBox"></select></div>
 <div class="row">
 <button id="scanBtn" type="button" style="flex:1">スキャン</button>
 <button id="addBtn" class="primary" type="button" style="flex:1">登録</button>
@@ -427,9 +431,19 @@ function timeeLabel(r){return 'タイミー'+(r.count||1)+'人×'+(r.each!=null?
 function personLabel(r){return isTimee(r)?timeeLabel(r)+'（入力 '+nameOf(r.by,r.byName)+'）':nameOf(r.personId,r.personName);}
 function timeeOptions(sel){var o='<option value="0">タイミーなし</option>';for(var i=1;i<=10;i++)o+='<option value="'+i+'"'+(i===Number(sel)?' selected':'')+'>タイミー '+i+'人</option>';return o;}
 function eachOptions(sel){return hourOptions(sel).replace(/>([0-9.]+時間)</g,'>各$1<');}
-function timeeInput(){var n=parseInt($('timeeN').value,10)||0;return {n:n,each:n?(parseFloat($('timeeHrs').value)||0):0};}
+var whoMe=true,whoTimee=false;
+function timeeInput(){var n=whoTimee?(parseInt($('timeeN').value,10)||0):0;return {n:n,each:n?(parseFloat($('timeeHrs').value)||0):0};}
+function timeeCountOptions(sel){return timeeOptions(sel).replace('<option value="0">タイミーなし</option>','');}
+/* だれが作業したか：自分／タイミー（両方も可、どちらか1つは必要） */
+function setWho(me1,tm){
+ whoMe=me1;whoTimee=tm;
+ $('whoMe').className=me1?'on':'';$('whoMe').textContent=(me1?'✓ ':'')+'自分';
+ $('whoTimee').className=tm?'on':'';$('whoTimee').textContent=(tm?'✓ ':'')+'タイミー';
+ $('hrs').style.display=me1?'':'none';$('hrsOther').style.display=me1?'':'none';
+ $('timeeRow').className=tm?'row':'row hidden';
+}
 function timeeRec(base,t){return Object.assign({},base,{id:newRecId(),personId:TIMEE,personName:'タイミー',by:me.id,byName:me.name,count:t.n,each:t.each,hours:Math.round(t.n*t.each*10)/10});}
-function resetTimee(){$('timeeN').value='0';$('timeeHrs').className='hoursBox hidden';}
+function resetTimee(){setWho(true,false);}
 function recLabel(r){
  if(isOther(r))return (r.task||'その他')+(r.note?'（'+r.note+'）':'');
  var m=findMachine(board,r.code);return m?m.model+' '+r.code:r.code;
@@ -711,7 +725,7 @@ function renderLog(){
   var dateInput=isAdmin?'<input id="myDate'+i+'" type="date" value="'+esc(String(r.when||'').slice(0,10))+'" style="flex:1 1 150px">':'';
   var title=isOther(r)?'<span class="tag">その他</span>'+esc(r.task||'その他'):esc(m?m.model:r.code);
   var hrsSel=isTimee(r)
-   ?'<select id="myCnt'+i+'" style="flex:1 1 120px">'+timeeOptions(r.count||1).replace('<option value="0">タイミーなし</option>','')+'</select><select id="myHrs'+i+'" class="hoursBox">'+eachOptions(r.each!=null?r.each:r.hours)+'</select>'
+   ?'<select id="myCnt'+i+'" style="flex:1 1 120px">'+timeeCountOptions(r.count||1)+'</select><select id="myHrs'+i+'" class="hoursBox">'+eachOptions(r.each!=null?r.each:r.hours)+'</select>'
    :'<select id="myHrs'+i+'" class="hoursBox">'+hourOptions(r.hours)+'</select>';
   var fields=isOther(r)
    ?'<div class="row"><select id="myTask'+i+'" style="flex:2">'+taskOptions(r.task)+'</select>'+hrsSel+dateInput+'</div>'
@@ -923,9 +937,10 @@ $('kindMachine').onclick=function(){kind='Machine';render();};
 $('kindTool').onclick=function(){kind='Tool';render();};
 $('logPerson').addEventListener('change',function(){logPerson=$('logPerson').value;logLimit=50;render();});
 $('logMoreBtn').onclick=function(){logLimit+=50;render();};
-$('hrs').innerHTML=hourOptions(8,true);
-$('timeeN').innerHTML=timeeOptions(0);$('timeeHrs').innerHTML=eachOptions(8);
-$('timeeN').addEventListener('change',function(){$('timeeHrs').className=$('timeeN').value==='0'?'hoursBox hidden':'hoursBox';});
+$('hrs').innerHTML=hourOptions(8);
+$('timeeN').innerHTML=timeeCountOptions(1);$('timeeHrs').innerHTML=eachOptions(8);
+$('whoMe').onclick=function(){if(whoMe&&!whoTimee)setWho(false,true);else setWho(!whoMe,whoTimee);};
+$('whoTimee').onclick=function(){if(whoTimee&&!whoMe)setWho(true,false);else setWho(whoMe,!whoTimee);};
 $('code').addEventListener('change',showMachine);
 $('code').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();showMachine();}});
 $('code').addEventListener('input',function(){if($('code').value.trim().toUpperCase()!==lastLookup)lastLookup='';});
@@ -935,7 +950,7 @@ function regText(hrs,t){
 }
 function addOther(btn){
  var task=$('task').value,note=$('taskNote').value.trim().slice(0,40);
- var hrs=parseFloat($('hrsOther').value)||0,t=timeeInput();
+ var hrs=whoMe?(parseFloat($('hrsOther').value)||0):0,t=timeeInput();
  if(!task){$('msg').textContent='作業を選んでください。';return;}
  if(!(hrs>0)&&!t.n){$('msg').textContent='時間を選んでください。';return;}
  var day=today();
@@ -967,7 +982,7 @@ function setRegMode(mode){
 }
 $('modeMachine').onclick=function(){setRegMode('machine');};
 $('modeOther').onclick=function(){setRegMode('other');};
-$('hrsOther').innerHTML=hourOptions(1,true);
+$('hrsOther').innerHTML=hourOptions(1);
 $('addTaskBtn').onclick=function(){
  var t=$('newTask').value.trim().slice(0,20);if(!t)return;
  if(taskList().indexOf(t)>=0){alert('もうあります。');return;}
@@ -981,7 +996,7 @@ $('addBtn').onclick=function(){
  if(regMode==='other'){addOther(btn);return;}
  var code=$('code').value.trim().toUpperCase();
  if(!/^[A-Z][0-9]{6}$/.test(code)){$('msg').textContent='バーコードを先に読んでください（英字1文字＋数字6桁）。';return;}
- var hrs=parseFloat($('hrs').value)||0,t=timeeInput();
+ var hrs=whoMe?(parseFloat($('hrs').value)||0):0,t=timeeInput();
  if(!(hrs>0)&&!t.n){$('msg').textContent='時間を選んでください。';return;}
  var day=today();
  if(hrs>0){
