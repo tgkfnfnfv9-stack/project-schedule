@@ -296,12 +296,12 @@ function forecast(m){
  var people={};
  board.records.forEach(function(r){if(r.code===m.code)people[r.personId]=true;});
  var n=Object.keys(people).length;
- if(!n)return '残り'+Math.round(remain*10)/10+'人時間';
+ var assumed=false;if(!n){n=2;assumed=true;}
  var days=Math.max(1,Math.ceil(remain/(n*8)));
  var d=new Date();var added=0;
  while(added<days){d.setDate(d.getDate()+1);if(d.getDay()!==0)added++;}
  var md=(d.getMonth()+1)+'/'+d.getDate();
- return '残り'+Math.round(remain*10)/10+'人時間 ・ '+n+'人で約'+days+'日 ・ 完了目安 '+md;
+ return '残り'+Math.round(remain*10)/10+'人時間 ・ '+n+'人'+(assumed?'（仮）':'')+'で約'+days+'日 ・ 完了目安 '+md;
 }
 function card(m,manage){
  if(kindOf(m)==='Tool'){
