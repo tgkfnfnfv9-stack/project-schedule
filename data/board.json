@@ -77,19 +77,6 @@
       "note": "新規"
     },
     {
-      "baseHours": 110,
-      "code": "P008993",
-      "maker": "森精機",
-      "model": "NV5000α1B/40",
-      "name": "立型マシニングセンター",
-      "note": "完了 11/20",
-      "status": "done",
-      "stdHours": 90,
-      "stdBasis": "マシニング 40+0.05×X（X1020）",
-      "type": "Machine",
-      "completedAt": "2026-11-20"
-    },
-    {
       "baseHours": 75,
       "code": "P009353",
       "maker": "オークマ",
