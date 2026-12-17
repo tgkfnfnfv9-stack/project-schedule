@@ -64,8 +64,7 @@ button.big{width:100%;padding:17px;font-size:17px}
 </div>
 <div class="tabs" id="tabs">
 <button id="tabBoard" type="button" class="on">工程表</button>
-<button id="tabMine" type="button">自分の記録</button>
-<button id="tabManage" type="button">管理側</button>
+<button id="tabMine" type="button">作業ログ</button>
 <button id="tabSettings" type="button">設定</button>
 </div>
 
@@ -89,14 +88,9 @@ button.big{width:100%;padding:17px;font-size:17px}
 </div>
 
 <div id="minePane" class="hidden">
-<h2>自分の記録</h2>
+<h2>作業ログ</h2>
 <div class="msg" style="margin-bottom:10px">間違えたら、機械コードと時間を直して「直す」。いらない記録は「消す」。</div>
 <div id="myRecords"></div>
-</div>
-
-<div id="managePane" class="hidden">
-<h2>記録</h2><div id="records"></div>
-<h2>掃除中</h2><div id="manageList"></div>
 </div>
 
 <div id="settingsPane" class="hidden">
@@ -228,11 +222,20 @@ function renderDetail(){
   +'<div class="code">'+esc(m.code)+' ・ '+(m.status==='done'?'完了':'掃除中')+'</div></div>'
   +'<div class="bigPct">'+pct(m)+'%</div></div>'
   +'<div class="bar"><div class="fill '+(pct(m)>=100?'r':(pct(m)>=85?'y':'g'))+'" style="width:'+Math.min(100,pct(m))+'%"></div></div>'
-  +'<div class="hours">'+machineHours(m)+' / 目安'+m.stdHours+'人時間</div></div>'
+  +'<div class="hours">'+machineHours(m)+' / 目安'+m.stdHours+'人時間</div>'
+  +(me.role==='admin'?'<div class="row"><button id="toggleDoneBtn" type="button" class="primary" style="flex:1">'+(m.status==='done'?'掃除中に戻す':'完了にする')+'</button></div>':'')
+  +'</div>'
   +'<div id="kkmtInfo"><div class="msg">機械情報を読み込んでいます…</div></div>'
   +'<h2>誰が何時間</h2>'+personRows
   +(recRows?'<h2>記録</h2>'+recRows:'');
  $('backBtn').onclick=function(){detail=null;render();};
+ var toggleBtn=$('toggleDoneBtn');
+ if(toggleBtn)toggleBtn.onclick=async function(){
+  try{await saveBoard((m.status==='done'?'掃除中に戻す: ':'掃除完了: ')+m.code,function(latest){
+   var mm=latest.machines.filter(function(x){return x.code===m.code;})[0];
+   if(mm){mm.status=(mm.status==='done'?'doing':'done');mm.note=(mm.status==='done'?'完了（管理側）':'再掃除');}
+  });render();}catch(e){alert(e.message);}
+ };
  fetchKkmt(m.code).then(function(info){
   var el=$('kkmtInfo');if(!el||detail!==m.code)return;
   var photo=(info.photo&&info.photo.indexOf('noimage')<0&&info.photo.indexOf('logo.png')<0)
@@ -255,19 +258,16 @@ function render(){
  if(!logged||!board)return;
  $('whoLabel').textContent=me.name;
  var isAdmin=me.role==='admin';
- $('tabManage').style.display=isAdmin?'':'none';
  $('tabSettings').style.display=isAdmin?'':'none';
  if(!isAdmin&&tab!=='mine')tab='board';
  $('tabBoard').className=tab==='board'?'on':'';
  $('tabMine').className=tab==='mine'?'on':'';
- $('tabManage').className=tab==='manage'?'on':'';
  $('tabSettings').className=tab==='settings'?'on':'';
  var showDetail=!!detail;
  $('tabs').className=showDetail?'tabs hidden':'tabs';
  $('detailPane').className=showDetail?'':'hidden';
  $('boardPane').className=(!showDetail&&tab==='board')?'':'hidden';
  $('minePane').className=(!showDetail&&tab==='mine')?'':'hidden';
- $('managePane').className=(!showDetail&&tab==='manage')?'':'hidden';
  $('settingsPane').className=(!showDetail&&tab==='settings')?'':'hidden';
  if(showDetail)renderDetail();
  var doing=board.machines.filter(function(m){return m.status==='doing';});
@@ -277,7 +277,7 @@ function render(){
   return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'"><span>'+esc(m.model)+' <span class="code">'+esc(m.code)+'</span></span><b>完了</b></button>';
  }).join('')||'<div class="rec">完了の機械はありません。</div>';
  var mine=board.records.map(function(r,i){return {r:r,i:i};})
-  .filter(function(x){return x.r.personId===me.id;}).reverse();
+  .filter(function(x){return me.role==='admin'||x.r.personId===me.id;}).reverse();
  $('myRecords').innerHTML=mine.map(function(x){
   var r=x.r;
   var m=board.machines.filter(function(mm){return mm.code===r.code;})[0];
@@ -285,16 +285,12 @@ function render(){
    return '<option value="'+h+'"'+(Number(r.hours)===h?' selected':'')+'>'+h+'時間</option>';
   }).join('');
   return '<div class="box"><div class="rec" style="border:0;padding:0 0 8px">'
-   +'<span>'+esc(r.when)+'</span><b>'+esc(m?m.model:r.code)+'</b></div>'
+   +'<span>'+esc(r.when)+(me.role==='admin'?' '+esc(r.personName):'')+'</span><b>'+esc(m?m.model:r.code)+'</b></div>'
    +'<div class="row"><input id="myCode'+x.i+'" value="'+esc(r.code)+'" autocapitalize="characters" style="flex:2">'
    +'<select id="myHrs'+x.i+'" class="hoursBox">'+opts+'</select></div>'
    +'<div class="row"><button type="button" class="primary" data-myedit="'+x.i+'" style="flex:1">直す</button>'
    +'<button type="button" data-mydel="'+x.i+'" style="flex:1">消す</button></div></div>';
- }).join('')||'<div class="box">まだ自分の記録はありません。</div>';
- $('records').innerHTML=board.records.slice().reverse().map(function(r){
-  return '<div class="rec"><span>'+esc(r.when)+' '+esc(r.personName)+'</span><span><b>'+esc(r.code)+'</b> '+r.hours+'時間</span></div>';
- }).join('')||'<div class="rec">記録なし</div>';
- $('manageList').innerHTML=doing.map(function(m){return card(m,true);}).join('');
+ }).join('')||'<div class="box">まだ記録はありません。</div>';
  $('people').innerHTML=board.people.map(function(p){
   return '<div class="rec"><span><b>'+esc(p.name)+'</b>（'+esc(p.id)+'）'+(p.role==='admin'?' 管理側':'')+(p.active?'':' 停止中')+'</span>'
   +'<button type="button" data-person="'+esc(p.id)+'">'+(p.active?'停止':'再開')+'</button></div>';
@@ -328,7 +324,7 @@ function render(){
   if(newCode!==orig.code){try{info=await fetchKkmt(newCode);}catch(e){}}
   try{await saveBoard('記録を修正: '+me.name+' '+orig.code+'→'+newCode,function(latest){
    var r=latest.records[idx];
-   if(!r||r.personId!==me.id)throw new Error('記録が変わっています。更新してから直してください。');
+   if(!r||(me.role!=='admin'&&r.personId!==me.id))throw new Error('記録が変わっています。更新してから直してください。');
    r.code=newCode;r.hours=newHrs;
    var m=latest.machines.filter(function(x){return x.code===newCode;})[0];
    if(!m){latest.machines.unshift({code:newCode,name:info?info.name:'機械名取得待ち',maker:info?info.maker:'',model:info&&info.model?info.model:newCode,stdHours:60,status:'doing',baseHours:0,note:'新規'});}
@@ -340,7 +336,7 @@ function render(){
   if(!confirm(orig.code+' '+orig.hours+'時間の記録を消しますか？'))return;
   try{await saveBoard('記録を削除: '+me.name+' '+orig.code,function(latest){
    var r=latest.records[idx];
-   if(!r||r.personId!==me.id)throw new Error('記録が変わっています。更新してから消してください。');
+   if(!r||(me.role!=='admin'&&r.personId!==me.id))throw new Error('記録が変わっています。更新してから消してください。');
    latest.records.splice(idx,1);
   });render();}catch(e){alert(e.message);}
  };});
@@ -382,7 +378,6 @@ $('logoutBtn').onclick=function(){me=null;detail=null;localStorage.removeItem('p
 $('reloadBtn').onclick=async function(){try{await loadBoard();render();}catch(e){alert(e.message);}};
 $('tabBoard').onclick=function(){tab='board';render();};
 $('tabMine').onclick=function(){tab='mine';render();};
-$('tabManage').onclick=function(){tab='manage';render();};
 $('tabSettings').onclick=function(){tab='settings';render();};
 $('code').addEventListener('change',showMachine);
 $('addBtn').onclick=async function(){
