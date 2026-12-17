@@ -64,6 +64,7 @@ button.big{width:100%;padding:17px;font-size:17px}
 </div>
 <div class="tabs" id="tabs">
 <button id="tabBoard" type="button" class="on">工程表</button>
+<button id="tabMine" type="button">自分の記録</button>
 <button id="tabManage" type="button">管理側</button>
 <button id="tabSettings" type="button">設定</button>
 </div>
@@ -85,6 +86,12 @@ button.big{width:100%;padding:17px;font-size:17px}
 </div>
 <h2>掃除中</h2><div id="doing"></div>
 <h2>完了</h2><div id="done"></div>
+</div>
+
+<div id="minePane" class="hidden">
+<h2>自分の記録</h2>
+<div class="msg" style="margin-bottom:10px">間違えたら、機械コードと時間を直して「直す」。いらない記録は「消す」。</div>
+<div id="myRecords"></div>
 </div>
 
 <div id="managePane" class="hidden">
@@ -250,14 +257,16 @@ function render(){
  var isAdmin=me.role==='admin';
  $('tabManage').style.display=isAdmin?'':'none';
  $('tabSettings').style.display=isAdmin?'':'none';
- if(!isAdmin)tab='board';
+ if(!isAdmin&&tab!=='mine')tab='board';
  $('tabBoard').className=tab==='board'?'on':'';
+ $('tabMine').className=tab==='mine'?'on':'';
  $('tabManage').className=tab==='manage'?'on':'';
  $('tabSettings').className=tab==='settings'?'on':'';
  var showDetail=!!detail;
  $('tabs').className=showDetail?'tabs hidden':'tabs';
  $('detailPane').className=showDetail?'':'hidden';
  $('boardPane').className=(!showDetail&&tab==='board')?'':'hidden';
+ $('minePane').className=(!showDetail&&tab==='mine')?'':'hidden';
  $('managePane').className=(!showDetail&&tab==='manage')?'':'hidden';
  $('settingsPane').className=(!showDetail&&tab==='settings')?'':'hidden';
  if(showDetail)renderDetail();
@@ -267,6 +276,21 @@ function render(){
  $('done').innerHTML=done.map(function(m){
   return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'"><span>'+esc(m.model)+' <span class="code">'+esc(m.code)+'</span></span><b>完了</b></button>';
  }).join('')||'<div class="rec">完了の機械はありません。</div>';
+ var mine=board.records.map(function(r,i){return {r:r,i:i};})
+  .filter(function(x){return x.r.personId===me.id;}).reverse();
+ $('myRecords').innerHTML=mine.map(function(x){
+  var r=x.r;
+  var m=board.machines.filter(function(mm){return mm.code===r.code;})[0];
+  var opts=[0.5,1,2,3,4,5,6,7,8].map(function(h){
+   return '<option value="'+h+'"'+(Number(r.hours)===h?' selected':'')+'>'+h+'時間</option>';
+  }).join('');
+  return '<div class="box"><div class="rec" style="border:0;padding:0 0 8px">'
+   +'<span>'+esc(r.when)+'</span><b>'+esc(m?m.model:r.code)+'</b></div>'
+   +'<div class="row"><input id="myCode'+x.i+'" value="'+esc(r.code)+'" autocapitalize="characters" style="flex:2">'
+   +'<select id="myHrs'+x.i+'" class="hoursBox">'+opts+'</select></div>'
+   +'<div class="row"><button type="button" class="primary" data-myedit="'+x.i+'" style="flex:1">直す</button>'
+   +'<button type="button" data-mydel="'+x.i+'" style="flex:1">消す</button></div></div>';
+ }).join('')||'<div class="box">まだ自分の記録はありません。</div>';
  $('records').innerHTML=board.records.slice().reverse().map(function(r){
   return '<div class="rec"><span>'+esc(r.when)+' '+esc(r.personName)+'</span><span><b>'+esc(r.code)+'</b> '+r.hours+'時間</span></div>';
  }).join('')||'<div class="rec">記録なし</div>';
@@ -292,6 +316,32 @@ function render(){
   try{await saveBoard('掃除完了: '+code,function(latest){
    var m=latest.machines.filter(function(x){return x.code===code;})[0];
    if(m){m.status='done';m.note='完了（管理側）';}
+  });render();}catch(e){alert(e.message);}
+ };});
+ document.querySelectorAll('[data-myedit]').forEach(function(b){b.onclick=async function(){
+  var idx=Number(b.getAttribute('data-myedit'));
+  var orig=board.records[idx];if(!orig)return;
+  var newCode=$('myCode'+idx).value.trim().toUpperCase();
+  var newHrs=parseFloat($('myHrs'+idx).value);
+  if(!newCode||!(newHrs>0)){alert('機械コードと時間を入れてください。');return;}
+  var info=null;
+  if(newCode!==orig.code){try{info=await fetchKkmt(newCode);}catch(e){}}
+  try{await saveBoard('記録を修正: '+me.name+' '+orig.code+'→'+newCode,function(latest){
+   var r=latest.records[idx];
+   if(!r||r.personId!==me.id)throw new Error('記録が変わっています。更新してから直してください。');
+   r.code=newCode;r.hours=newHrs;
+   var m=latest.machines.filter(function(x){return x.code===newCode;})[0];
+   if(!m){latest.machines.unshift({code:newCode,name:info?info.name:'機械名取得待ち',maker:info?info.maker:'',model:info&&info.model?info.model:newCode,stdHours:60,status:'doing',baseHours:0,note:'新規'});}
+  });render();alert('直しました。');}catch(e){alert(e.message);}
+ };});
+ document.querySelectorAll('[data-mydel]').forEach(function(b){b.onclick=async function(){
+  var idx=Number(b.getAttribute('data-mydel'));
+  var orig=board.records[idx];if(!orig)return;
+  if(!confirm(orig.code+' '+orig.hours+'時間の記録を消しますか？'))return;
+  try{await saveBoard('記録を削除: '+me.name+' '+orig.code,function(latest){
+   var r=latest.records[idx];
+   if(!r||r.personId!==me.id)throw new Error('記録が変わっています。更新してから消してください。');
+   latest.records.splice(idx,1);
   });render();}catch(e){alert(e.message);}
  };});
  document.querySelectorAll('[data-std]').forEach(function(b){b.onclick=async function(){
@@ -331,6 +381,7 @@ $('loginBtn').onclick=async function(){
 $('logoutBtn').onclick=function(){me=null;detail=null;localStorage.removeItem('ps_user_id');render();};
 $('reloadBtn').onclick=async function(){try{await loadBoard();render();}catch(e){alert(e.message);}};
 $('tabBoard').onclick=function(){tab='board';render();};
+$('tabMine').onclick=function(){tab='mine';render();};
 $('tabManage').onclick=function(){tab='manage';render();};
 $('tabSettings').onclick=function(){tab='settings';render();};
 $('code').addEventListener('change',showMachine);
@@ -349,7 +400,7 @@ $('addBtn').onclick=async function(){
    var m=latest.machines.filter(function(x){return x.code===code;})[0];
    if(!m){m={code:code,name:kkmtInfo?kkmtInfo.name:'機械名取得待ち',maker:kkmtInfo?kkmtInfo.maker:'',model:kkmtInfo&&kkmtInfo.model?kkmtInfo.model:code,stdHours:60,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
    if(m.status==='done'){m.status='doing';m.note='再掃除';}
-   latest.records.push({when:when,personId:me.id,personName:me.name,code:code,hours:hrs});
+   latest.records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),when:when,personId:me.id,personName:me.name,code:code,hours:hrs});
   });
   render();
   var m2=board.machines.filter(function(x){return x.code===code;})[0];
