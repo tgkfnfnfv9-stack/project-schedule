@@ -251,6 +251,12 @@
       "name": "来夢",
       "role": "worker",
       "active": true
+    },
+    {
+      "id": "daharu",
+      "name": "ダハル",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
