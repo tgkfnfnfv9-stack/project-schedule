@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009203",
+      "type": "Machine",
+      "name": "タッピングセンター",
+      "maker": "ブラザー",
+      "model": "TC-R2A",
+      "stdHours": 65,
+      "stdBasis": "ドリリング/セル 45+0.05×X（X420）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P008974",
       "type": "Machine",
       "name": "立型マシニングセンター",
@@ -248,6 +260,14 @@
       "hours": 8,
       "when": "2026-12-17 16:39",
       "code": "P008974"
+    },
+    {
+      "id": "mxr922bf4sbej",
+      "personId": "sakata",
+      "personName": "坂田",
+      "hours": 8,
+      "when": "2026-12-17 16:40",
+      "code": "P009203"
     }
   ],
   "settings": {
