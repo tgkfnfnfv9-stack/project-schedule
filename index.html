@@ -282,6 +282,10 @@ function card(m,manage){
 function renderDetail(){
  var m=board.machines.filter(function(x){return x.code===detail;})[0];
  if(!m){detail=null;return;}
+ if(me.role!=='admin'&&!board.records.some(function(r){return r.personId===me.id&&r.code===m.code;})){
+  $('detailPane').innerHTML='<div class="box">この機械は自分の記録にありません。</div>';
+  return;
+ }
  var recs=board.records.filter(function(r){return r.code===m.code;}).slice().reverse();
  var byPerson={};
  recs.forEach(function(r){byPerson[r.personName]=(byPerson[r.personName]||0)+Number(r.hours||0);});
@@ -345,9 +349,12 @@ function render(){
  $('minePane').className=(!showDetail&&tab==='mine')?'':'hidden';
  $('settingsPane').className=(!showDetail&&tab==='settings')?'':'hidden';
  if(showDetail)renderDetail();
- var doing=board.machines.filter(function(m){return m.status==='doing';});
- var done=board.machines.filter(function(m){return m.status==='done';});
- $('doing').innerHTML=doing.map(function(m){return card(m,false);}).join('')||'<div class="box">掃除中の機械はありません。</div>';
+ var myCodes={};
+ board.records.forEach(function(r){if(r.personId===me.id)myCodes[r.code]=true;});
+ var visible=function(m){return me.role==='admin'||myCodes[m.code];};
+ var doing=board.machines.filter(function(m){return m.status==='doing'&&visible(m);});
+ var done=board.machines.filter(function(m){return m.status==='done'&&visible(m);});
+ $('doing').innerHTML=doing.map(function(m){return card(m,false);}).join('')||'<div class="box">'+(me.role==='admin'?'掃除中の機械はありません。':'まだ自分の機械はありません。バーコードをスキャンして登録してください。')+'</div>';
  $('done').innerHTML=done.map(function(m){
   return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'"><span>'+esc(m.model)+' <span class="code">'+esc(m.code)+'</span></span><b>完了</b></button>';
  }).join('')||'<div class="rec">完了の機械はありません。</div>';
