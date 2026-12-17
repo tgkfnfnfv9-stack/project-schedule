@@ -8,8 +8,8 @@
       "name": "立型マシニングセンター",
       "note": "未完",
       "status": "doing",
-      "stdHours": 80,
-      "stdBasis": "マシニングセンター X560"
+      "stdHours": 70,
+      "stdBasis": "マシニング 40+0.05×X（X560）"
     },
     {
       "baseHours": 62.5,
@@ -19,8 +19,8 @@
       "name": "ドリリングセンター",
       "note": "未完",
       "status": "doing",
-      "stdHours": 75,
-      "stdBasis": "ドリリング/セル X700"
+      "stdHours": 65,
+      "stdBasis": "ドリリング/セル 25+0.06×X（X700）"
     },
     {
       "baseHours": 60,
@@ -31,7 +31,7 @@
       "note": "未完",
       "status": "doing",
       "stdHours": 80,
-      "stdBasis": "マシニングセンター X762"
+      "stdBasis": "マシニング 40+0.05×X（X762）"
     },
     {
       "baseHours": 49.5,
@@ -42,7 +42,7 @@
       "note": "未完",
       "status": "doing",
       "stdHours": 70,
-      "stdBasis": "ドリリング/セル"
+      "stdBasis": "ドリリング/セル 25+0.06×X"
     },
     {
       "baseHours": 44,
@@ -52,8 +52,8 @@
       "name": "立型マシニングセンター",
       "note": "未完",
       "status": "doing",
-      "stdHours": 100,
-      "stdBasis": "マシニングセンター X900"
+      "stdHours": 85,
+      "stdBasis": "マシニング 40+0.05×X（X900）"
     },
     {
       "baseHours": 38.5,
@@ -63,8 +63,8 @@
       "name": "ドリリングセンター",
       "note": "未完",
       "status": "doing",
-      "stdHours": 75,
-      "stdBasis": "ドリリング/セル X700"
+      "stdHours": 65,
+      "stdBasis": "ドリリング/セル 25+0.06×X（X700）"
     },
     {
       "baseHours": 117,
@@ -75,7 +75,7 @@
       "note": "完了 12/12",
       "status": "done",
       "stdHours": 115,
-      "stdBasis": "横型マシニング"
+      "stdBasis": "横型マシニング 55+0.06×X"
     },
     {
       "baseHours": 110,
@@ -85,8 +85,8 @@
       "name": "立型マシニングセンター",
       "note": "完了 11/20",
       "status": "done",
-      "stdHours": 100,
-      "stdBasis": "マシニングセンター X1020"
+      "stdHours": 90,
+      "stdBasis": "マシニング 40+0.05×X（X1020）"
     },
     {
       "baseHours": 78,
@@ -96,8 +96,8 @@
       "name": "立型マシニングセンター",
       "note": "完了 12/12",
       "status": "done",
-      "stdHours": 100,
-      "stdBasis": "マシニングセンター X1020"
+      "stdHours": 90,
+      "stdBasis": "マシニング 40+0.05×X（X1020）"
     },
     {
       "baseHours": 75,
@@ -108,7 +108,7 @@
       "note": "完了 11/10",
       "status": "done",
       "stdHours": 75,
-      "stdBasis": "NC旋盤"
+      "stdBasis": "NC旋盤 35+0.09×振り"
     },
     {
       "baseHours": 87,
@@ -119,7 +119,7 @@
       "note": "完了 11/6",
       "status": "done",
       "stdHours": 45,
-      "stdBasis": "ドリリング/セル X300"
+      "stdBasis": "ドリリング/セル 25+0.06×X（X300）"
     },
     {
       "baseHours": 37.5,
@@ -129,8 +129,8 @@
       "name": "NC円筒研削盤",
       "note": "完了 12/9",
       "status": "done",
-      "stdHours": 65,
-      "stdBasis": "研削/研磨 心間500"
+      "stdHours": 55,
+      "stdBasis": "研削/研磨 30+0.05×大きさ（心間500）"
     }
   ],
   "people": [
