@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P007000",
+      "type": "Machine",
+      "name": "ドリリングセンター",
+      "maker": "ファナック",
+      "model": "α-T10C",
+      "stdHours": 55,
+      "stdBasis": "ドリリング/セル 25+0.06×X（X500）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P009000",
       "type": "Machine",
       "name": "ドリリングセンター",
@@ -214,6 +226,14 @@
       "personName": "管理者",
       "code": "P008000",
       "hours": 8
+    },
+    {
+      "id": "mxr4pxzexogz4",
+      "personId": "kanri",
+      "personName": "管理者",
+      "hours": 8,
+      "when": "2026-12-17 14:39",
+      "code": "P007000"
     }
   ],
   "settings": {
