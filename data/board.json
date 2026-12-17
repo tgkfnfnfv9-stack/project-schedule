@@ -233,6 +233,12 @@
       "name": "ダラ",
       "role": "worker",
       "active": true
+    },
+    {
+      "id": "dora",
+      "name": "ドラ",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
