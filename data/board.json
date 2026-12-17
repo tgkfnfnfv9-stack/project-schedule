@@ -1,18 +1,6 @@
 {
   "machines": [
     {
-      "baseHours": 67,
-      "code": "P009274",
-      "maker": "ヤマザキマザック",
-      "model": "VCN-410AⅡ",
-      "name": "立型マシニングセンター",
-      "note": "未完",
-      "status": "doing",
-      "stdHours": 70,
-      "stdBasis": "マシニング 40+0.05×X（X560）",
-      "type": "Machine"
-    },
-    {
       "baseHours": 62.5,
       "code": "P008792",
       "maker": "ファナック",
