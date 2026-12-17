@@ -263,6 +263,12 @@
       "name": "パネル",
       "role": "worker",
       "active": true
+    },
+    {
+      "id": "basnet",
+      "name": "バスネット",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
