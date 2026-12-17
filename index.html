@@ -530,7 +530,9 @@ function card(m){
  +'<div class="tSub">'+machineHours(m)+' / '+esc(m.stdHours)+'h</div>'
  +'<div class="tFc">'+esc(shortForecast(m))+'</div></button>';
 }
+/* 在庫板・機械ページへのボタンは管理側だけ */
 function linkButtons(code){
+ if(!me||me.role!=='admin')return '';
  var c=encodeURIComponent(code);
  return '<div class="row"><a href="https://www.kkmt.co.jp/staff/stock_boards/short_search?barcode='+c+'" target="_blank" rel="noopener" style="flex:1"><button type="button" style="width:100%">在庫板を開く</button></a>'
   +'<a href="https://www.kkmt.co.jp/staff/stocks/short_search?barcode='+c+'" target="_blank" rel="noopener" style="flex:1"><button type="button" style="width:100%">機械ページを開く</button></a></div>';
