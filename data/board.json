@@ -1,19 +1,6 @@
 {
   "machines": [
     {
-      "baseHours": 117,
-      "code": "P009378",
-      "maker": "森精機",
-      "model": "NH4000",
-      "name": "横型マシニングセンター",
-      "note": "完了 12/12",
-      "status": "done",
-      "stdHours": 115,
-      "stdBasis": "横型マシニング 55+0.06×X",
-      "type": "Machine",
-      "completedAt": "2026-12-12"
-    },
-    {
       "baseHours": 110,
       "code": "P008993",
       "maker": "森精機",
