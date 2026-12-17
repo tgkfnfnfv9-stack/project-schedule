@@ -227,6 +227,12 @@
       "name": "サンジェイ",
       "role": "worker",
       "active": true
+    },
+    {
+      "id": "dara",
+      "name": "ダラ",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
