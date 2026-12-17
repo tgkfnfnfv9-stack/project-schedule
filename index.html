@@ -305,14 +305,15 @@ function forecast(m){
 }
 function card(m,manage){
  if(kindOf(m)==='Tool'){
-  return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'" style="color:#111;border-bottom:1px solid #e6e6e8"><span><b>'+esc(m.model)+'</b> <span class="code">'+esc(m.code)+' '+(m.name||'')+'</span></span><b style="color:#f06400">'+pct(m)+'%</b></button>';
+  return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'" style="color:#111;border-bottom:1px solid #e6e6e8"><span><b>'+esc(m.model)+'</b> <span class="code">'+esc(m.code)+' '+(m.name||'')+'</span><div style="font-size:11px;color:#f06400;font-weight:700">'+forecast(m)+'</div></span><b style="color:#f06400">'+pct(m)+'%</b></button>';
  }
  var p=pct(m),cls=p>=100?'r':(p>=85?'y':'g');
  var action=manage?'<div class="row"><button type="button" data-done="'+esc(m.code)+'">完了にする</button></div>':'';
  return '<button type="button" class="card" data-detail="'+esc(m.code)+'"><div class="top"><div><div class="model">'+esc(m.model)+'</div>'
  +'<div class="code">'+esc(m.code)+'</div></div><div class="pct">'+p+'%</div></div>'
  +'<div class="bar"><div class="fill '+cls+'" style="width:'+Math.min(100,p)+'%"></div></div>'
- +'<div class="hours">'+machineHours(m)+' / 目安'+m.stdHours+'人時間</div></button>'+action;
+ +'<div class="hours">'+machineHours(m)+' / 目安'+m.stdHours+'人時間</div>'
+ +'<div style="font-size:12px;color:#f06400;margin-top:3px;font-weight:700">'+forecast(m)+'</div></button>'+action;
 }
 function renderDetail(){
  var m=board.machines.filter(function(x){return x.code===detail;})[0];
