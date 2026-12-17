@@ -287,6 +287,14 @@
       "count": 1,
       "each": 4,
       "hours": 4
+    },
+    {
+      "id": "mxr5hzjmkj4op",
+      "personId": "mi",
+      "personName": "mi",
+      "hours": 4,
+      "when": "2026-12-17 15:00",
+      "code": "P009000"
     }
   ],
   "settings": {
