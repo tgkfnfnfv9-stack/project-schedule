@@ -38,6 +38,10 @@ button.big{width:100%;padding:17px;font-size:17px}
 #records{background:#fff;border:1px solid #e6e6e8;border-radius:18px;padding:6px 16px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
 .hidden{display:none}.hoursBox{flex:0 0 112px}video{width:100%;border-radius:14px;background:#000;margin-top:10px}
 #whoLabel{font-size:17px;font-weight:900}
+.machinePhoto{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin-bottom:12px;background:#eee}
+.specText{font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.specBox{background:#fff4ea;border:1.5px solid #ffd9bd;border-radius:16px;padding:14px;margin-bottom:12px}
+.specBox b{color:#f06400}
 </style>
 </head>
 <body>
@@ -173,6 +177,17 @@ async function saveBoard(message,mutate){
  }
  throw new Error('同時に登録が重なりました。少し待ってもう一度登録してください。');
 }
+var kkmtCache={};
+async function fetchKkmt(code){
+ if(kkmtCache[code])return kkmtCache[code];
+ var res=await fetch('https://www.kkmt.co.jp/staff/api/stocks/'+encodeURIComponent(code));
+ if(!res.ok)throw new Error('機械情報が取れませんでした');
+ var d=await res.json();
+ var info={name:d.name||'',maker:d.maker||'',model:d.model_type||'',year:d.year_type||'',
+  spec:d.detail_spec||'',photo:d.head_picture_url||''};
+ kkmtCache[code]=info;
+ return info;
+}
 function machineHours(m){
  var sum=(m.baseHours||0);
  board.records.forEach(function(r){if(r.code===m.code)sum+=Number(r.hours||0);});
@@ -206,9 +221,24 @@ function renderDetail(){
   +'<div class="bigPct">'+pct(m)+'%</div></div>'
   +'<div class="bar"><div class="fill '+(pct(m)>=100?'r':(pct(m)>=85?'y':'g'))+'" style="width:'+Math.min(100,pct(m))+'%"></div></div>'
   +'<div class="hours">'+machineHours(m)+' / 目安'+m.stdHours+'人時間</div></div>'
+  +'<div id="kkmtInfo"><div class="msg">機械情報を読み込んでいます…</div></div>'
   +'<h2>誰が何時間</h2>'+personRows
   +(recRows?'<h2>記録</h2>'+recRows:'');
  $('backBtn').onclick=function(){detail=null;render();};
+ fetchKkmt(m.code).then(function(info){
+  var el=$('kkmtInfo');if(!el||detail!==m.code)return;
+  var photo=(info.photo&&info.photo.indexOf('noimage')<0&&info.photo.indexOf('logo.png')<0)
+   ?'<img class="machinePhoto" src="'+esc(info.photo)+'" alt="">':'';
+  el.innerHTML=photo
+   +'<div class="specBox"><b>'+esc(info.name)+' '+esc(info.maker)+' '+esc(info.model)+'</b>'
+   +(info.year?'<div class="hours">年式 '+esc(info.year)+'</div>':'')
+   +(info.spec?'<div class="specText">'+esc(info.spec)+'</div>':'')
+   +'<div class="row"><a href="https://www.kkmt.co.jp/products/'+esc(m.code)+'" target="_blank" rel="noopener"><button type="button">お客様ページを開く</button></a></div></div>';
+ }).catch(function(){
+  var el=$('kkmtInfo');if(!el||detail!==m.code)return;
+  el.innerHTML='<div class="specBox"><div class="msg">機械情報が取れませんでした。</div>'
+   +'<div class="row"><a href="https://www.kkmt.co.jp/products/'+esc(m.code)+'" target="_blank" rel="noopener"><button type="button">お客様ページを開く</button></a></div></div>';
+ });
 }
 function render(){
  var logged=!!me;
@@ -276,7 +306,14 @@ function render(){
 function showMachine(){
  var code=$('code').value.trim().toUpperCase();$('code').value=code;
  var m=board.machines.filter(function(x){return x.code===code;})[0];
- $('msg').textContent=m?m.model+'（'+pct(m)+'%）':'新しい機械として追加されます。';
+ $('msg').textContent=m?m.model+'（'+pct(m)+'%）':'機械情報を確認しています…';
+ fetchKkmt(code).then(function(info){
+  if($('code').value!==code)return;
+  $('msg').textContent=info.name+' '+info.maker+' '+info.model+(m?'（'+pct(m)+'%）':'（新しい機械として追加されます）');
+ }).catch(function(){
+  if($('code').value!==code)return;
+  $('msg').textContent=m?m.model+'（'+pct(m)+'%）':'新しい機械として追加されます。';
+ });
 }
 $('loginBtn').onclick=async function(){
  try{
@@ -304,10 +341,12 @@ $('addBtn').onclick=async function(){
  var when=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')
   +' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  $('msg').textContent='保存しています…';
+ var kkmtInfo=null;
+ try{kkmtInfo=await fetchKkmt(code);}catch(e){}
  try{
   await saveBoard('掃除登録: '+code+' '+hrs+'時間（'+me.name+'）',function(latest){
    var m=latest.machines.filter(function(x){return x.code===code;})[0];
-   if(!m){m={code:code,name:'機械名取得待ち',maker:'',model:code,stdHours:60,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
+   if(!m){m={code:code,name:kkmtInfo?kkmtInfo.name:'機械名取得待ち',maker:kkmtInfo?kkmtInfo.maker:'',model:kkmtInfo&&kkmtInfo.model?kkmtInfo.model:code,stdHours:60,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
    if(m.status==='done'){m.status='doing';m.note='再掃除';}
    latest.records.push({when:when,personId:me.id,personName:me.name,code:code,hours:hrs});
   });
