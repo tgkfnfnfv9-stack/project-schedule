@@ -257,6 +257,12 @@
       "name": "ダハル",
       "role": "worker",
       "active": true
+    },
+    {
+      "id": "paneru",
+      "name": "パネル",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
