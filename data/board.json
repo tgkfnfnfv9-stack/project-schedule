@@ -77,19 +77,6 @@
       "note": "新規"
     },
     {
-      "baseHours": 75,
-      "code": "P009353",
-      "maker": "オークマ",
-      "model": "MULTUS B-300-W",
-      "name": "複合NC旋盤",
-      "note": "完了 11/10",
-      "status": "done",
-      "stdHours": 75,
-      "stdBasis": "NC旋盤 35+0.09×振り",
-      "type": "Machine",
-      "completedAt": "2026-11-10"
-    },
-    {
       "baseHours": 87,
       "code": "P009292",
       "maker": "ファナック",
