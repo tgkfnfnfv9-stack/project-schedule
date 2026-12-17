@@ -184,7 +184,7 @@ async function fetchKkmt(code){
  if(!res.ok)throw new Error('機械情報が取れませんでした');
  var d=await res.json();
  var info={name:d.name||'',maker:d.maker||'',model:d.model_type||'',year:d.year_type||'',
-  spec:d.detail_spec||'',photo:d.head_picture_url||''};
+  spec:d.detail_spec||'',photo:(d.head_picture_url&&d.head_picture_url.charAt(0)==='/')?'https://www.kkmt.co.jp'+d.head_picture_url:(d.head_picture_url||'')};
  kkmtCache[code]=info;
  return info;
 }
