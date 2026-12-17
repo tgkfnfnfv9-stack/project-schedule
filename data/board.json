@@ -8,9 +8,12 @@
       "model": "α-T10C",
       "stdHours": 55,
       "stdBasis": "ドリリング/セル 25+0.06×X（X500）",
-      "status": "doing",
+      "status": "done",
       "baseHours": 0,
-      "note": "新規"
+      "note": "完了（管理者）",
+      "completedAt": "2026-12-17",
+      "completedBy": "kanri",
+      "completedByName": "管理者"
     },
     {
       "code": "P009000",
