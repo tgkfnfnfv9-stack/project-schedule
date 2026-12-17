@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掃除工程表</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#f4f6f8;color:#17202a}
+.wrap{max-width:760px;margin:0 auto;padding:14px}h1{font-size:21px;margin:4px 0 12px}h2{font-size:16px;margin:18px 0 8px}
+.panel{background:#fff;border:2px solid #1f7a4d;border-radius:14px;padding:14px;margin-bottom:12px}
+.box{background:#fff;border:1px solid #d9e1e8;border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+input,select{flex:1;min-width:100px;padding:13px;border:1px solid #c6d2dc;border-radius:10px;font-size:16px;background:#fff}
+button{padding:13px 15px;border:1px solid #c6d2dc;border-radius:10px;background:#fff;font-size:15px;cursor:pointer}
+button.primary{background:#1f7a4d;color:#fff;border-color:#1f7a4d;font-weight:700}button.big{width:100%;padding:16px;font-size:17px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1}.tabs button.on{background:#1f7a4d;color:#fff;border-color:#1f7a4d;font-weight:700}
+.card{background:#fff;border:1px solid #d9e1e8;border-radius:13px;padding:11px;margin-bottom:8px;cursor:pointer;text-align:left;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.model{font-weight:700;font-size:17px}.code{font-size:12px;color:#5b6b7a}
+.pct{font-weight:800;font-size:24px;white-space:nowrap}.bigPct{font-size:36px;font-weight:800}
+.bar{height:16px;background:#e8edf1;border-radius:999px;overflow:hidden;margin-top:8px}.fill{height:100%;border-radius:999px}
+.g{background:#2e9e62}.y{background:#e0a100}.r{background:#d9534f}
+.hours{font-size:13px;color:#5b6b7a;margin-top:5px}
+.doneRow{display:flex;justify-content:space-between;gap:8px;padding:11px 2px;border-bottom:1px solid #e3e9ee;font-size:15px;cursor:pointer;width:100%;background:none;border-top:0;border-left:0;border-right:0;border-radius:0;text-align:left}
+.msg{font-size:13px;color:#435465;margin-top:9px;line-height:1.6}
+.rec{font-size:14px;padding:9px 0;border-bottom:1px solid #e3e9ee;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.hidden{display:none}.hoursBox{flex:0 0 112px}video{width:100%;border-radius:12px;background:#000;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>掃除工程表</h1>
+
+<div id="loginScreen">
+<div class="panel">
+<div class="row"><input id="loginId" placeholder="ログインID" autocomplete="username"></div>
+<div class="row"><input id="loginPw" type="password" placeholder="パスワード" autocomplete="current-password"></div>
+<div class="row"><button class="primary big" id="loginBtn" type="button">ログイン</button></div>
+<div class="msg" id="loginMsg">読み込んでいます…</div>
+</div>
+</div>
+
+<div id="appScreen" class="hidden">
+<div class="top" style="margin-bottom:10px">
+<b id="whoLabel"></b>
+<span><button id="reloadBtn" type="button">更新</button> <button id="logoutBtn" type="button">ログアウト</button></span>
+</div>
+<div class="tabs" id="tabs">
+<button id="tabBoard" type="button" class="on">工程表</button>
+<button id="tabManage" type="button">管理側</button>
+<button id="tabSettings" type="button">設定</button>
+</div>
+
+<div id="detailPane" class="hidden"></div>
+
+<div id="boardPane">
+<div class="panel">
+<div class="row">
+<input id="code" placeholder="バーコード" autocomplete="off" autocapitalize="characters" style="flex:2">
+<select id="hrs" class="hoursBox"><option>0.5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select>
+</div>
+<div class="row">
+<button id="scanBtn" type="button" style="flex:1">スキャン</button>
+<button id="addBtn" class="primary" type="button" style="flex:1">登録</button>
+</div>
+<div id="scanArea"></div>
+<div class="msg" id="msg"></div>
+</div>
+<h2>掃除中</h2><div id="doing"></div>
+<h2>完了</h2><div id="done"></div>
+</div>
+
+<div id="managePane" class="hidden">
+<h2>記録</h2><div id="records"></div>
+<h2>掃除中</h2><div id="manageList"></div>
+</div>
+
+<div id="settingsPane" class="hidden">
+<div class="box">
+<b>人</b>
+<div id="people"></div>
+<div class="row">
+<input id="newName" placeholder="名前">
+<input id="newId" placeholder="ログインID">
+<select id="newRole"><option value="worker">掃除班</option><option value="admin">管理側</option></select>
+</div>
+<div class="row"><button class="primary" id="addPersonBtn" type="button">人を追加</button></div>
+</div>
+<div class="box">
+<b>パスワード</b>
+<div class="row"><input id="newCommonPw" type="password" placeholder="掃除班の共通パスワード">
+<button id="changeCommonBtn" type="button">変更</button></div>
+<div class="row"><input id="newAdminPw" type="password" placeholder="管理側パスワード">
+<button id="changeAdminBtn" type="button">変更</button></div>
+<div class="msg" id="pwMsg"></div>
+</div>
+<div class="box">
+<b>目安時間</b>
+<div id="stdList"></div>
+</div>
+<div class="box">
+<b>GitHubへ保存する鍵</b>
+<div class="msg" id="tokenState"></div>
+<div class="row"><input id="token" type="password" placeholder="トークン" autocomplete="off"></div>
+<div class="row">
+<button id="saveTokenBtn" type="button">この端末に保存</button>
+<button id="clearTokenBtn" type="button">消す</button>
+</div>
+</div>
+<div class="box">
+<b>データ</b>
+<div class="row"><button id="csvBtn" type="button">記録をCSV保存</button></div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+var OWNER='tgkfnfnfv9-stack',REPO='project-schedule',BRANCH='main',PATH='data/board.json';
+var board=null,me=null,tab='board',detail=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function token(){return localStorage.getItem('ps_github_token')||'';}
+async function sha256(text){
+ var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+ return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+}
+function b64encode(text){
+ var bytes=new TextEncoder().encode(text),bin='';
+ bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+ return btoa(bin);
+}
+function b64decode(b64){
+ var bin=atob(String(b64).replace(/\n/g,'')),bytes=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return new TextDecoder().decode(bytes);
+}
+async function loadBoard(){
+ var res=await fetch('https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/'+BRANCH+'/'+PATH+'?t='+Date.now());
+ if(!res.ok)throw new Error('データが読めません（'+res.status+'）');
+ board=await res.json();
+}
+async function saveBoard(message,mutate){
+ if(!token())throw new Error('GitHubへ保存する鍵がこの端末に未設定です。管理側の設定ページで入れてください。');
+ for(var attempt=0;attempt<3;attempt++){
+  var getRes=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH+'?ref='+BRANCH,
+   {headers:{Authorization:'Bearer '+token(),Accept:'application/vnd.github+json'}});
+  if(!getRes.ok)throw new Error('GitHubのデータ取得に失敗しました（'+getRes.status+'）。鍵の権限を確認してください。');
+  var file=await getRes.json();
+  var latest=JSON.parse(b64decode(file.content));
+  mutate(latest);
+  var putRes=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH,{
+   method:'PUT',
+   headers:{Authorization:'Bearer '+token(),Accept:'application/vnd.github+json','Content-Type':'application/json'},
+   body:JSON.stringify({message:message,content:b64encode(JSON.stringify(latest,null,2)+'\n'),sha:file.sha,branch:BRANCH})
+  });
+  if(putRes.ok){board=latest;return;}
+  if(putRes.status===409||putRes.status===422)continue;
+  throw new Error('GitHubへの保存に失敗しました（'+putRes.status+'）。');
+ }
+ throw new Error('同時に登録が重なりました。少し待ってもう一度登録してください。');
+}
+function machineHours(m){
+ var sum=(m.baseHours||0);
+ board.records.forEach(function(r){if(r.code===m.code)sum+=Number(r.hours||0);});
+ return Math.round(sum*10)/10;
+}
+function pct(m){return m.stdHours>0?Math.round(machineHours(m)/m.stdHours*100):0;}
+function card(m,manage){
+ var p=pct(m),cls=p>=100?'r':(p>=85?'y':'g');
+ var action=manage?'<div class="row"><button type="button" data-done="'+esc(m.code)+'">完了にする</button></div>':'';
+ return '<button type="button" class="card" data-detail="'+esc(m.code)+'"><div class="top"><div><div class="model">'+esc(m.model)+'</div>'
+ +'<div class="code">'+esc(m.code)+'</div></div><div class="pct">'+p+'%</div></div>'
+ +'<div class="bar"><div class="fill '+cls+'" style="width:'+Math.min(100,p)+'%"></div></div>'
+ +'<div class="hours">'+machineHours(m)+' / 目安'+m.stdHours+'人時間</div></button>'+action;
+}
+function renderDetail(){
+ var m=board.machines.filter(function(x){return x.code===detail;})[0];
+ if(!m){detail=null;return;}
+ var recs=board.records.filter(function(r){return r.code===m.code;}).slice().reverse();
+ var byPerson={};
+ recs.forEach(function(r){byPerson[r.personName]=(byPerson[r.personName]||0)+Number(r.hours||0);});
+ var personRows=Object.keys(byPerson).sort(function(a,b){return byPerson[b]-byPerson[a];}).map(function(name){
+  return '<div class="rec"><span><b>'+esc(name)+'</b></span><span>'+byPerson[name]+'時間</span></div>';
+ }).join('')||'<div class="rec">まだ記録がありません。</div>';
+ var recRows=recs.map(function(r){
+  return '<div class="rec"><span>'+esc(r.when)+'　'+esc(r.personName)+'</span><span>'+r.hours+'時間</span></div>';
+ }).join('');
+ $('detailPane').innerHTML=
+  '<div class="row" style="margin:0 0 10px"><button id="backBtn" type="button">← 戻る</button></div>'
+  +'<div class="box"><div class="top"><div><div class="model" style="font-size:21px">'+esc(m.model)+'</div>'
+  +'<div class="code">'+esc(m.code)+' ・ '+(m.status==='done'?'完了':'掃除中')+'</div></div>'
+  +'<div class="bigPct">'+pct(m)+'%</div></div>'
+  +'<div class="bar"><div class="fill '+(pct(m)>=100?'r':(pct(m)>=85?'y':'g'))+'" style="width:'+Math.min(100,pct(m))+'%"></div></div>'
+  +'<div class="hours">'+machineHours(m)+' / 目安'+m.stdHours+'人時間</div></div>'
+  +'<h2>誰が何時間</h2>'+personRows
+  +(recRows?'<h2>記録</h2>'+recRows:'');
+ $('backBtn').onclick=function(){detail=null;render();};
+}
+function render(){
+ var logged=!!me;
+ $('loginScreen').className=logged?'hidden':'';
+ $('appScreen').className=logged?'':'hidden';
+ if(!logged||!board)return;
+ $('whoLabel').textContent=me.name;
+ var isAdmin=me.role==='admin';
+ $('tabManage').style.display=isAdmin?'':'none';
+ $('tabSettings').style.display=isAdmin?'':'none';
+ if(!isAdmin)tab='board';
+ $('tabBoard').className=tab==='board'?'on':'';
+ $('tabManage').className=tab==='manage'?'on':'';
+ $('tabSettings').className=tab==='settings'?'on':'';
+ var showDetail=!!detail;
+ $('tabs').className=showDetail?'tabs hidden':'tabs';
+ $('detailPane').className=showDetail?'':'hidden';
+ $('boardPane').className=(!showDetail&&tab==='board')?'':'hidden';
+ $('managePane').className=(!showDetail&&tab==='manage')?'':'hidden';
+ $('settingsPane').className=(!showDetail&&tab==='settings')?'':'hidden';
+ if(showDetail)renderDetail();
+ var doing=board.machines.filter(function(m){return m.status==='doing';});
+ var done=board.machines.filter(function(m){return m.status==='done';});
+ $('doing').innerHTML=doing.map(function(m){return card(m,false);}).join('')||'<div class="box">掃除中の機械はありません。</div>';
+ $('done').innerHTML=done.map(function(m){
+  return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'"><span>'+esc(m.model)+' <span class="code">'+esc(m.code)+'</span></span><b>完了</b></button>';
+ }).join('')||'<div class="rec">完了の機械はありません。</div>';
+ $('records').innerHTML=board.records.slice().reverse().map(function(r){
+  return '<div class="rec"><span>'+esc(r.when)+' '+esc(r.personName)+'</span><span><b>'+esc(r.code)+'</b> '+r.hours+'時間</span></div>';
+ }).join('')||'<div class="rec">記録なし</div>';
+ $('manageList').innerHTML=doing.map(function(m){return card(m,true);}).join('');
+ $('people').innerHTML=board.people.map(function(p){
+  return '<div class="rec"><span><b>'+esc(p.name)+'</b>（'+esc(p.id)+'）'+(p.role==='admin'?' 管理側':'')+(p.active?'':' 停止中')+'</span>'
+  +'<button type="button" data-person="'+esc(p.id)+'">'+(p.active?'停止':'再開')+'</button></div>';
+ }).join('');
+ $('stdList').innerHTML=doing.map(function(m){
+  return '<div class="rec"><span>'+esc(m.model)+' <span class="code">'+esc(m.code)+'</span></span>'
+  +'<span>目安 '+m.stdHours+'人時間 <button type="button" data-std="'+esc(m.code)+'">直す</button></span></div>';
+ }).join('');
+ $('tokenState').textContent='この端末：'+(token()?'設定済み':'未設定');
+ document.querySelectorAll('[data-detail]').forEach(function(b){b.onclick=function(){detail=b.getAttribute('data-detail');render();window.scrollTo(0,0);};});
+ document.querySelectorAll('[data-person]').forEach(function(b){b.onclick=async function(){
+  var id=b.getAttribute('data-person');
+  try{await saveBoard('人の有効/停止を変更: '+id,function(latest){
+   var p=latest.people.filter(function(x){return x.id===id;})[0];if(p)p.active=!p.active;
+  });render();}catch(e){alert(e.message);}
+ };});
+ document.querySelectorAll('[data-done]').forEach(function(b){b.onclick=async function(){
+  var code=b.getAttribute('data-done');
+  try{await saveBoard('掃除完了: '+code,function(latest){
+   var m=latest.machines.filter(function(x){return x.code===code;})[0];
+   if(m){m.status='done';m.note='完了（管理側）';}
+  });render();}catch(e){alert(e.message);}
+ };});
+ document.querySelectorAll('[data-std]').forEach(function(b){b.onclick=async function(){
+  var code=b.getAttribute('data-std');
+  var m=board.machines.filter(function(x){return x.code===code;})[0];if(!m)return;
+  var n=parseFloat(prompt(code+' の目安時間',m.stdHours));
+  if(!(n>0))return;
+  try{await saveBoard('目安時間を変更: '+code,function(latest){
+   var mm=latest.machines.filter(function(x){return x.code===code;})[0];if(mm)mm.stdHours=n;
+  });render();}catch(e){alert(e.message);}
+ };});
+}
+function showMachine(){
+ var code=$('code').value.trim().toUpperCase();$('code').value=code;
+ var m=board.machines.filter(function(x){return x.code===code;})[0];
+ $('msg').textContent=m?m.model+'（'+pct(m)+'%）':'新しい機械として追加されます。';
+}
+$('loginBtn').onclick=async function(){
+ try{
+  if(!board)await loadBoard();
+  var id=$('loginId').value.trim().toLowerCase();
+  var person=board.people.filter(function(p){return p.id===id&&p.active;})[0];
+  if(!person){$('loginMsg').textContent='IDかパスワードが違います。';return;}
+  var hash=await sha256($('loginPw').value);
+  var expected=person.role==='admin'?board.settings.adminPasswordHash:board.settings.commonPasswordHash;
+  if(hash!==expected){$('loginMsg').textContent='IDかパスワードが違います。';return;}
+  me=person;tab='board';detail=null;render();
+ }catch(e){$('loginMsg').textContent=e.message;}
+};
+$('logoutBtn').onclick=function(){me=null;detail=null;render();};
+$('reloadBtn').onclick=async function(){try{await loadBoard();render();}catch(e){alert(e.message);}};
+$('tabBoard').onclick=function(){tab='board';render();};
+$('tabManage').onclick=function(){tab='manage';render();};
+$('tabSettings').onclick=function(){tab='settings';render();};
+$('code').addEventListener('change',showMachine);
+$('addBtn').onclick=async function(){
+ var code=$('code').value.trim().toUpperCase();
+ if(!/^[A-Z][0-9]{6}$/.test(code)){$('msg').textContent='バーコードを先に読んでください。';return;}
+ var hrs=parseFloat($('hrs').value)||0;
+ var now=new Date();
+ var when=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')
+  +' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ $('msg').textContent='保存しています…';
+ try{
+  await saveBoard('掃除登録: '+code+' '+hrs+'時間（'+me.name+'）',function(latest){
+   var m=latest.machines.filter(function(x){return x.code===code;})[0];
+   if(!m){m={code:code,name:'機械名取得待ち',maker:'',model:code,stdHours:60,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
+   if(m.status==='done'){m.status='doing';m.note='再掃除';}
+   latest.records.push({when:when,personId:me.id,personName:me.name,code:code,hours:hrs});
+  });
+  render();
+  var m2=board.machines.filter(function(x){return x.code===code;})[0];
+  $('msg').textContent=m2.model+' に '+hrs+'時間 登録しました。今 '+pct(m2)+'% です。';
+ }catch(e){$('msg').textContent=e.message;}
+};
+$('scanBtn').onclick=async function(){
+ var area=$('scanArea');
+ if(!('BarcodeDetector' in window)){
+  $('msg').textContent='この端末ではカメラ読取に未対応です。コードを手入力してください。';
+  $('code').focus();return;
+ }
+ try{
+  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  area.innerHTML='<video id="scanVideo" playsinline></video><div class="row"><button id="stopScanBtn" type="button">カメラを止める</button></div>';
+  var video=$('scanVideo');video.srcObject=stream;await video.play();
+  var detector=new BarcodeDetector({formats:['code_128','code_39','qr_code','ean_13']});
+  var stopped=false;
+  $('stopScanBtn').onclick=function(){stopped=true;stream.getTracks().forEach(function(t){t.stop();});area.innerHTML='';};
+  while(!stopped){
+   var codes=await detector.detect(video);
+   if(codes.length){
+    var value=String(codes[0].rawValue||'').trim().toUpperCase();
+    var match=value.match(/[A-Z][0-9]{6}/);
+    $('code').value=match?match[0]:value;
+    stream.getTracks().forEach(function(t){t.stop();});area.innerHTML='';
+    showMachine();break;
+   }
+   await new Promise(function(r){setTimeout(r,250);});
+  }
+ }catch(e){$('msg').textContent='カメラが使えませんでした。コードを手入力してください。';}
+};
+$('saveTokenBtn').onclick=function(){
+ var v=$('token').value.trim();if(!v)return;
+ localStorage.setItem('ps_github_token',v);$('token').value='';render();
+};
+$('clearTokenBtn').onclick=function(){localStorage.removeItem('ps_github_token');render();};
+$('addPersonBtn').onclick=async function(){
+ var name=$('newName').value.trim(),id=$('newId').value.trim().toLowerCase(),role=$('newRole').value;
+ if(!name||!id){alert('名前とログインIDを入れてください。');return;}
+ if(board.people.some(function(p){return p.id===id;})){alert('そのIDは既にあります。');return;}
+ try{await saveBoard('人を追加: '+id,function(latest){
+  latest.people.push({id:id,name:name,role:role,active:true});
+ });render();}catch(e){alert(e.message);}
+};
+async function changePassword(kind,inputId){
+ var pw=$(inputId).value;
+ if(pw.length<4){$('pwMsg').textContent='4文字以上にしてください。';return;}
+ var hash=await sha256(pw);
+ try{await saveBoard('パスワードを変更',function(latest){
+  if(kind==='common')latest.settings.commonPasswordHash=hash;else latest.settings.adminPasswordHash=hash;
+ });$(inputId).value='';$('pwMsg').textContent='変更しました。';render();}catch(e){alert(e.message);}
+}
+$('changeCommonBtn').onclick=function(){changePassword('common','newCommonPw');};
+$('changeAdminBtn').onclick=function(){changePassword('admin','newAdminPw');};
+$('csvBtn').onclick=function(){
+ var rows=[['日時','登録者ID','登録者','在庫コード','時間']].concat(board.records.map(function(r){return[r.when,r.personId,r.personName,r.code,r.hours];}));
+ var csv='\uFEFF'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='掃除記録.csv';a.click();URL.revokeObjectURL(a.href);
+};
+loadBoard().then(function(){$('loginMsg').textContent='';})
+ .catch(function(e){$('loginMsg').textContent=e.message;});
+</script>
+</body>
+</html>

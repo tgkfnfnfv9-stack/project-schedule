@@ -1,0 +1,150 @@
+{
+  "machines": [
+    {
+      "baseHours": 67,
+      "code": "P009274",
+      "maker": "ヤマザキマザック",
+      "model": "VCN-410AⅡ",
+      "name": "立型マシニングセンター",
+      "note": "未完",
+      "status": "doing",
+      "stdHours": 90
+    },
+    {
+      "baseHours": 62.5,
+      "code": "P008792",
+      "maker": "ファナック",
+      "model": "α-T21iEL",
+      "name": "ドリリングセンター",
+      "note": "未完",
+      "status": "doing",
+      "stdHours": 70
+    },
+    {
+      "baseHours": 60,
+      "code": "P009295",
+      "maker": "オークマ",
+      "model": "GENOS M460-VE",
+      "name": "立型マシニングセンター",
+      "note": "未完",
+      "status": "doing",
+      "stdHours": 90
+    },
+    {
+      "baseHours": 49.5,
+      "code": "P009430",
+      "maker": "ファナック",
+      "model": "α-T14iEL",
+      "name": "ドリリングセンター",
+      "note": "未完",
+      "status": "doing",
+      "stdHours": 70
+    },
+    {
+      "baseHours": 44,
+      "code": "P008933",
+      "maker": "牧野フライス",
+      "model": "V56",
+      "name": "立型マシニングセンター",
+      "note": "未完",
+      "status": "doing",
+      "stdHours": 90
+    },
+    {
+      "baseHours": 38.5,
+      "code": "P008885",
+      "maker": "ファナック",
+      "model": "α-T14iDLe",
+      "name": "ドリリングセンター",
+      "note": "未完",
+      "status": "doing",
+      "stdHours": 70
+    },
+    {
+      "baseHours": 117,
+      "code": "P009378",
+      "maker": "森精機",
+      "model": "NH4000",
+      "name": "横型マシニングセンター",
+      "note": "完了 12/12",
+      "status": "done",
+      "stdHours": 115
+    },
+    {
+      "baseHours": 110,
+      "code": "P008993",
+      "maker": "森精機",
+      "model": "NV5000α1B/40",
+      "name": "立型マシニングセンター",
+      "note": "完了 11/20",
+      "status": "done",
+      "stdHours": 90
+    },
+    {
+      "baseHours": 78,
+      "code": "P009052",
+      "maker": "森精機",
+      "model": "NV5000α1B/40",
+      "name": "立型マシニングセンター",
+      "note": "完了 12/12",
+      "status": "done",
+      "stdHours": 90
+    },
+    {
+      "baseHours": 75,
+      "code": "P009353",
+      "maker": "オークマ",
+      "model": "MULTUS B-300-W",
+      "name": "複合NC旋盤",
+      "note": "完了 11/10",
+      "status": "done",
+      "stdHours": 75
+    },
+    {
+      "baseHours": 87,
+      "code": "P009292",
+      "maker": "ファナック",
+      "model": "α-T14iFS",
+      "name": "ドリリングセンター",
+      "note": "完了 11/6",
+      "status": "done",
+      "stdHours": 70
+    },
+    {
+      "baseHours": 37.5,
+      "code": "P009104",
+      "maker": "岡本工作",
+      "model": "OGM-250EXB",
+      "name": "NC円筒研削盤",
+      "note": "完了 12/9",
+      "status": "done",
+      "stdHours": 65
+    }
+  ],
+  "people": [
+    {
+      "id": "kanri",
+      "name": "管理者",
+      "role": "admin",
+      "active": true
+    },
+    {
+      "id": "tanaka",
+      "name": "田中",
+      "role": "worker",
+      "active": true
+    },
+    {
+      "id": "sato",
+      "name": "佐藤",
+      "role": "worker",
+      "active": true
+    }
+  ],
+  "records": [],
+  "settings": {
+    "adminPasswordHash": "c23c1e1ac83277c53b9efbff65b20ff64922d6b052f1b985e9e25ef0d9fd98df",
+    "commonPasswordHash": "136a373c4f697651911dc701e661413ce27660fac65ea271ed3cd7afbd5f727f"
+  },
+  "version": 1
+}
