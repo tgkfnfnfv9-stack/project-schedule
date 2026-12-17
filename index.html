@@ -94,6 +94,7 @@ button:disabled{opacity:.5}
 <div class="tabs" id="tabs">
 <button id="tabBoard" type="button" class="on">工程表</button>
 <button id="tabMine" type="button">作業ログ</button>
+<button id="tabList" type="button">一覧</button>
 <button id="tabSettings" type="button">設定</button>
 </div>
 
@@ -133,9 +134,17 @@ button:disabled{opacity:.5}
 <div class="msg" style="margin-bottom:10px">間違えたら、機械コードと時間を直して「直す」。いらない記録は「消す」。</div>
 <div class="hidden" id="logFilterRow" style="margin-bottom:10px"><div class="row" style="margin-top:0"><select id="logGroup"></select><select id="logPerson" style="flex:2"></select></div>
 <div class="row"><select id="logDate"><option value="">全部の日</option><option value="today">今日</option><option value="yesterday">昨日</option><option value="week">この7日</option><option value="month">今月</option><option value="lastmonth">先月</option><option value="day">日を選ぶ</option></select><input id="logDay" type="date" class="hidden" style="flex:1"></div></div>
+<div id="logFilterHome"></div>
 <div id="logTotal" class="hidden"></div>
 <div id="myRecords"></div>
 <div class="row hidden" id="logMoreRow"><button id="logMoreBtn" type="button" style="flex:1">もっと見る</button></div>
+</div>
+
+<div id="listPane" class="hidden">
+<h2>一覧</h2>
+<div class="msg" style="margin-bottom:10px">日ごと・機械ごとに、誰が何時間やったか（タイミー含む）。見るだけの画面です。</div>
+<div id="listFilterSlot"></div>
+<div id="listBody"></div>
 </div>
 
 <div id="settingsPane" class="hidden">
@@ -701,20 +710,25 @@ function render(){
  $('kindMachine').className=kind==='Machine'?'on':'';
  $('kindTool').className=kind==='Tool'?'on':'';
  $('tabSettings').style.display=isAdmin?'':'none';
+ $('tabList').style.display=isAdmin?'':'none';
+ if(!isAdmin&&tab==='list')tab='board';
  if(!isAdmin&&tab==='settings')tab='board';
  $('tabBoard').className=tab==='board'?'on':'';
  $('tabMine').className=tab==='mine'?'on':'';
  $('tabSettings').className=tab==='settings'?'on':'';
+ $('tabList').className=tab==='list'?'on':'';
  var showDetail=!!detail;
  $('tabs').className=showDetail?'tabs hidden':'tabs';
  $('detailPane').className=showDetail?'':'hidden';
  $('boardPane').className=(!showDetail&&tab==='board')?'':'hidden';
  $('minePane').className=(!showDetail&&tab==='mine')?'':'hidden';
  $('settingsPane').className=(!showDetail&&tab==='settings')?'':'hidden';
+ $('listPane').className=(!showDetail&&tab==='list')?'':'hidden';
  if(showDetail){renderDetail();return;}
  if(tab==='board')renderBoard();
  else if(tab==='mine')renderLog();
  else if(tab==='settings')renderSettings();
+ else if(tab==='list')renderList();
  bindDetailLinks();
 }
 function bindDetailLinks(){
@@ -746,20 +760,65 @@ function findRecordIndex(list,rec){
  for(var j=0;j<list.length;j++){var r=list[j];if(r.when===rec.when&&r.personId===rec.personId&&r.code===rec.code&&Number(r.hours)===Number(rec.hours))return j;}
  return -1;
 }
+/* 作業ログと一覧で共通の絞り込み（場所・人・日付）。欄は開いている画面へ移す */
+function fillFilters(isAdmin,slot){
+ var row=$('logFilterRow');$(slot).appendChild(row);
+ row.className=isAdmin?'':'hidden';
+ $('logDate').value=logDate;$('logDay').className=logDate==='day'?'':'hidden';$('logDay').value=logDay;
+ if(!isAdmin)return;
+ $('logGroup').innerHTML=groupOptions(logGroup,'全体');
+ var inGroup={};board.records.forEach(function(r){if(!logGroup||recGroup(r)===logGroup)inGroup[r.personId]=true;});
+ $('logPerson').innerHTML='<option value="">'+(logGroup?esc(logGroup)+'の全員':'全員')+'</option>'+board.people.filter(function(p){return !logGroup||inGroup[p.id]||p.id===logPerson;}).map(function(p){
+  return '<option value="'+esc(p.id)+'"'+(p.id===logPerson?' selected':'')+'>'+esc(p.name)+'（'+esc(p.id)+'）</option>';
+ }).join('')+'<option value="'+TIMEE+'"'+(logPerson===TIMEE?' selected':'')+'>タイミー</option>';
+}
+function filteredRecords(isAdmin){
+ var range=isAdmin?dateRange():null;
+ return board.records.map(function(r,i){return {r:r,i:i};})
+  .filter(function(x){if(!isAdmin)return mineRec(x.r);if(logGroup&&recGroup(x.r)!==logGroup)return false;if(range){var w=String(x.r.when||'').slice(0,10);if(w<range[0]||w>range[1])return false;}return !logPerson||x.r.personId===logPerson;}).reverse();
+}
+/* 一覧：日ごと→機械ごとに、人ごとの時間とタイミーの合計（転記しやすい形） */
+function renderList(){
+ fillFilters(true,'listFilterSlot');
+ var all=filteredRecords(true).map(function(x){return x.r;});
+ var r1=function(v){return Math.round(v*10)/10;};
+ var WD='日月火水木金土';
+ var days={},dayOrder=[];
+ all.forEach(function(r){var d=String(r.when||'').slice(0,10);if(!days[d]){days[d]=[];dayOrder.push(d);}days[d].push(r);});
+ dayOrder.sort().reverse();
+ $('listBody').innerHTML=dayOrder.map(function(d){
+  var recs=days[d].slice().sort(function(a,b){return String(a.when).localeCompare(String(b.when));});
+  var groups={},gOrder=[];
+  recs.forEach(function(r){var k=isOther(r)?'o:'+(r.task||'その他'):'m:'+r.code;if(!groups[k]){groups[k]=[];gOrder.push(k);}groups[k].push(r);});
+  var dayTot=0,dayTm=0;
+  var body=gOrder.map(function(k){
+   var rs=groups[k],first=rs[0],title;
+   if(isOther(first))title='<span class="tag">その他</span>'+esc(first.task||'その他');
+   else{var m=findMachine(board,first.code);title=esc(m?m.model:first.code)+' <span class="code">'+esc(first.code)+(recGroup(first)?' ・ '+esc(recGroup(first)):'')+'</span>';}
+   var per={},pOrder=[],tmH=0,tmN=0,tmBy={},notes=[];
+   rs.forEach(function(r){
+    var h=Number(r.hours||0);dayTot+=h;
+    if(r.note&&notes.indexOf(r.note)<0)notes.push(r.note);
+    if(isTimee(r)){tmH+=h;tmN+=Number(r.count||1);tmBy[nameOf(r.by,r.byName)]=true;dayTm+=h;return;}
+    var n=nameOf(r.personId,r.personName);if(!(n in per)){per[n]=0;pOrder.push(n);}per[n]+=h;
+   });
+   var lines=pOrder.map(function(n){return '<div class="rec" style="padding:6px 0"><span>'+esc(n)+'</span><b>'+r1(per[n])+'時間</b></div>';}).join('')
+    +(tmH?'<div class="rec" style="padding:6px 0;color:#f06400"><span>タイミー のべ'+tmN+'人<span class="code">（入力 '+esc(Object.keys(tmBy).join('・'))+'）</span></span><b>'+r1(tmH)+'時間</b></div>':'');
+   var sum=rs.reduce(function(s,r){return s+Number(r.hours||0);},0);
+   return '<div style="margin-top:10px"><div style="font-weight:900">'+title+'</div>'
+    +(notes.length?'<div class="msg">'+esc(notes.join('、'))+'</div>':'')
+    +lines+((pOrder.length+(tmH?1:0))>1?'<div class="rec" style="padding:6px 0;border:0"><span>計</span><b>'+r1(sum)+'時間</b></div>':'')+'</div>';
+  }).join('');
+  var dt=new Date(d+'T00:00:00');
+  return '<div class="box"><div class="rec" style="border:0;padding:0 0 4px"><b style="font-size:17px">'+esc(d.slice(5).replace('-','/'))+'（'+WD.charAt(dt.getDay())+'）</b>'
+   +'<span><b>'+r1(dayTot)+'時間</b>'+(dayTm?'<span class="code" style="color:#f06400"> うちタイミー'+r1(dayTm)+'</span>':'')+'</span></div>'+body+'</div>';
+ }).join('')||'<div class="box">この条件の記録はありません。</div>';
+}
 function renderLog(){
  var isAdmin=me.role==='admin';
- $('logFilterRow').className=isAdmin?'':'hidden';
- $('logDate').value=logDate;$('logDay').className=logDate==='day'?'':'hidden';$('logDay').value=logDay;
  var range=isAdmin?dateRange():null;
- if(isAdmin){
-  $('logGroup').innerHTML=groupOptions(logGroup,'全体');
-  var inGroup={};board.records.forEach(function(r){if(!logGroup||recGroup(r)===logGroup)inGroup[r.personId]=true;});
-  $('logPerson').innerHTML='<option value="">'+(logGroup?esc(logGroup)+'の全員':'全員')+'</option>'+board.people.filter(function(p){return !logGroup||inGroup[p.id]||p.id===logPerson;}).map(function(p){
-   return '<option value="'+esc(p.id)+'"'+(p.id===logPerson?' selected':'')+'>'+esc(p.name)+'（'+esc(p.id)+'）</option>';
-  }).join('')+'<option value="'+TIMEE+'"'+(logPerson===TIMEE?' selected':'')+'>タイミー</option>';
- }
- var all=board.records.map(function(r,i){return {r:r,i:i};})
-  .filter(function(x){if(!isAdmin)return mineRec(x.r);if(logGroup&&recGroup(x.r)!==logGroup)return false;if(range){var w=String(x.r.when||'').slice(0,10);if(w<range[0]||w>range[1])return false;}return !logPerson||x.r.personId===logPerson;}).reverse();
+ fillFilters(isAdmin,'logFilterHome');
+ var all=filteredRecords(isAdmin);
  var shown=all.slice(0,logLimit);
  /* 絞り込んだ記録の合計 */
  var tot=0;
@@ -983,6 +1042,7 @@ $('reloadBtn').onclick=function(){guarded(this,refresh);};
 $('tabBoard').onclick=function(){tab='board';render();};
 $('tabMine').onclick=function(){tab='mine';logLimit=50;render();};
 $('tabSettings').onclick=function(){tab='settings';render();};
+$('tabList').onclick=function(){tab='list';render();};
 $('kindMachine').onclick=function(){kind='Machine';render();};
 $('kindTool').onclick=function(){kind='Tool';render();};
 $('logPerson').addEventListener('change',function(){logPerson=$('logPerson').value;logLimit=50;render();});
