@@ -6,11 +6,12 @@
       "name": "タッピングセンター",
       "maker": "ブラザー",
       "model": "TC-S2A",
-      "stdHours": 70,
-      "stdBasis": "ドリリング/セル 45+0.05×X（X480）",
+      "stdHours": 96,
+      "stdBasis": "手で設定・鈴木",
       "status": "doing",
       "baseHours": 19.5,
-      "note": "新規"
+      "note": "新規",
+      "stdOverride": true
     },
     {
       "code": "P009203",
