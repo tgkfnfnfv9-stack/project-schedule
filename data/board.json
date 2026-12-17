@@ -1,19 +1,6 @@
 {
   "machines": [
     {
-      "code": "P008000",
-      "type": "Machine",
-      "name": "立型マシニングセンター",
-      "maker": "オークマ",
-      "model": "MILLAC-561V",
-      "stdHours": 50,
-      "stdBasis": "管理側で設定",
-      "status": "doing",
-      "baseHours": 1,
-      "note": "新規",
-      "stdOverride": true
-    },
-    {
       "baseHours": 67,
       "code": "P009274",
       "maker": "ヤマザキマザック",
@@ -226,32 +213,7 @@
       "active": true
     }
   ],
-  "records": [
-    {
-      "id": "mxr03hynnmaq2",
-      "when": "2026-12-17 12:29",
-      "personId": "kanri",
-      "personName": "管理者",
-      "code": "P008000",
-      "hours": 3
-    },
-    {
-      "id": "mxr1p9q0tud88",
-      "when": "2026-12-17 13:14",
-      "personId": "kanri",
-      "personName": "管理者",
-      "code": "P008000",
-      "hours": 1
-    },
-    {
-      "id": "mxr3wh404i7e4",
-      "when": "2026-12-17 14:16",
-      "personId": "kanri",
-      "personName": "管理者",
-      "code": "P008000",
-      "hours": 8
-    }
-  ],
+  "records": [],
   "settings": {
     "otherTasks": [
       "片付け・整理"
