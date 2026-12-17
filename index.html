@@ -417,7 +417,10 @@ function renderDetail(){
   +(m.status==='done'?'<div class="row"><button id="reopenBtn" type="button">掃除中に戻す</button></div>':'')
   +'<div class="row"><button id="editStdBtn" type="button">目安を直す</button><button id="editBaseBtn" type="button">開始前実績を直す</button></div>'
   +(m.name==='機械名取得待ち'?'<div class="row"><button id="refillBtn" type="button">機械情報を取り直す</button></div>':'')
-  +(recs.length?'':'<div class="row"><button id="delMachineBtn" type="button" class="danger">この機械を工程表から消す</button></div>')
+  +'<div class="row"><button id="delMachineBtn" type="button" class="danger">この機械を工程表から消す</button></div>'
+  +'<div id="delBox" class="hidden"><div class="msg">'+(recs.length?'この機械の記録'+recs.length+'件（'+sumHoursOf(recs)+'時間）も一緒に消えます。':'')+'管理側パスワードを入れてください。</div>'
+  +'<div class="row"><input id="delPw" type="password" placeholder="管理側パスワード" autocomplete="off">'
+  +'<button id="delOkBtn" type="button" class="danger">消す</button></div><div class="msg" id="delMsg"></div></div>'
   +'</div>':'';
  $('detailPane').innerHTML=
   '<div class="row" style="margin:0 0 10px"><button id="backBtn" type="button">← 戻る</button></div>'
@@ -473,15 +476,23 @@ function renderDetail(){
    var info=await fetchKkmt(m.code);
    await saveBoard('機械情報を更新: '+m.code,function(latest){fillPending(findMachine(latest,m.code),info);});render();
   });};
-  if($('delMachineBtn'))$('delMachineBtn').onclick=function(){
-   if(!confirm(m.code+' '+m.model+' を工程表から消しますか？'))return;
-   var btn=this;guarded(btn,async function(){
-    await saveBoard('機械を削除: '+m.code,function(latest){
-     if(latest.records.some(function(r){return r.code===m.code;}))throw new Error('記録がある機械は消せません。');
+  $('delMachineBtn').onclick=function(){$('delBox').className='';$('delMachineBtn').parentNode.className='hidden';$('delPw').focus();};
+  var doDelete=function(){
+   var pw=$('delPw').value;
+   if(!pw){$('delMsg').textContent='管理側パスワードを入れてください。';return;}
+   guarded($('delOkBtn'),async function(){
+    var hash=await sha256(pw);
+    if(hash!==board.settings.adminPasswordHash){$('delMsg').textContent='管理側パスワードが違います。';return;}
+    if(!confirm(m.code+' '+m.model+' を工程表から消しますか？元に戻せません。'))return;
+    await saveBoard('機械を削除: '+m.code+'（'+me.name+'）',function(latest){
+     if(hash!==latest.settings.adminPasswordHash)throw new Error('管理側パスワードが変わっています。更新してからやり直してください。');
      latest.machines=latest.machines.filter(function(x){return x.code!==m.code;});
+     latest.records=latest.records.filter(function(r){return r.code!==m.code;});
     });detail=null;render();
    });
   };
+  $('delOkBtn').onclick=doDelete;
+  $('delPw').addEventListener('keydown',function(e){if(e.key==='Enter')doDelete();});
  }
  fetchKkmt(m.code).then(function(info){
   var el=$('kkmtInfo');if(!el||detail!==m.code)return;
@@ -499,6 +510,7 @@ function renderDetail(){
 function completeHashOk(settings,hash){
  return settings.completePasswordHash?hash===settings.completePasswordHash:hash===settings.adminPasswordHash;
 }
+function sumHoursOf(list){return Math.round(list.reduce(function(s,r){return s+Number(r.hours||0);},0)*10)/10;}
 function editNumber(btn,code,field,label){
  var m=findMachine(board,code);if(!m)return;
  var v=prompt(code+' の'+label,m[field]||0);
