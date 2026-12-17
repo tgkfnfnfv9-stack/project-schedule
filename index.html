@@ -210,6 +210,14 @@ function numAfter(spec,keys){
  }
  return 0;
 }
+
+function kindOf(x){
+ var name=((x&&x.name)||'').replace(/\s/g,'');
+ if(/投影機|画像測定|真円度|顕微鏡|三次元測定|形状測定|ツールプリセッタ|硬度計|測定機|測定器/.test(name))return 'Tool';
+ if(/ボール盤|タッピング盤|工具研削盤|ペンチレース|溶接機|グラインダー|面取り機|小型切断機|カシメ機|ねじ切り機|レーザーマーカー|ポジショナー|複合フライス|卓上/.test(name))return 'Tool';
+ if(x&&x.type==='Tool')return 'Tool';
+ return 'Machine';
+}
 function estimateStd(info){
  if(!info)return {hours:60,basis:'情報なし（標準60）'};
  var name=(info.name||'').replace(/\s/g,'');
@@ -279,7 +287,7 @@ function machineHours(m){
 }
 function pct(m){return m.stdHours>0?Math.round(machineHours(m)/m.stdHours*100):0;}
 function card(m,manage){
- if((m.type||'Machine')==='Tool'){
+ if(kindOf(m)==='Tool'){
   return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'" style="color:#111;border-bottom:1px solid #e6e6e8"><span><b>'+esc(m.model)+'</b> <span class="code">'+esc(m.code)+' '+(m.name||'')+'</span></span><b style="color:#f06400">'+pct(m)+'%</b></button>';
  }
  var p=pct(m),cls=p>=100?'r':(p>=85?'y':'g');
@@ -367,7 +375,7 @@ function render(){
  board.records.forEach(function(r){if(r.personId===me.id)myCodes[r.code]=true;});
  var visible=function(m){
   if(me.role!=='admin')return myCodes[m.code];
-  if((m.type||'Machine')!==kind)return false;
+  if(kindOf(m)!==kind)return false;
   if(kindQuery&&((m.code+' '+m.model+' '+(m.name||'')).toUpperCase().indexOf(kindQuery)<0))return false;
   return true;
  };
@@ -429,7 +437,7 @@ function render(){
    if(!r||(me.role!=='admin'&&r.personId!==me.id))throw new Error('記録が変わっています。更新してから直してください。');
    r.code=newCode;r.hours=newHrs;
    var m=latest.machines.filter(function(x){return x.code===newCode;})[0];
-   if(!m){latest.machines.unshift({code:newCode,type:info&&info.type?info.type:'Machine',name:info?info.name:'機械名取得待ち',maker:info?info.maker:'',model:info&&info.model?info.model:newCode,stdHours:estimateStd(info).hours,stdBasis:estimateStd(info).basis,status:'doing',baseHours:0,note:'新規'});}
+   if(!m){latest.machines.unshift({code:newCode,type:kindOf(info),name:info?info.name:'機械名取得待ち',maker:info?info.maker:'',model:info&&info.model?info.model:newCode,stdHours:estimateStd(info).hours,stdBasis:estimateStd(info).basis,status:'doing',baseHours:0,note:'新規'});}
   });render();alert('直しました。');}catch(e){alert(e.message);}
  };});
  document.querySelectorAll('[data-mydel]').forEach(function(b){b.onclick=async function(){
@@ -498,7 +506,7 @@ $('addBtn').onclick=async function(){
  try{
   await saveBoard('掃除登録: '+code+' '+hrs+'時間（'+me.name+'）',function(latest){
    var m=latest.machines.filter(function(x){return x.code===code;})[0];
-   if(!m){m={code:code,type:kkmtInfo&&kkmtInfo.type?kkmtInfo.type:'Machine',name:kkmtInfo?kkmtInfo.name:'機械名取得待ち',maker:kkmtInfo?kkmtInfo.maker:'',model:kkmtInfo&&kkmtInfo.model?kkmtInfo.model:code,stdHours:estimateStd(kkmtInfo).hours,stdBasis:estimateStd(kkmtInfo).basis,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
+   if(!m){m={code:code,type:kindOf(kkmtInfo),name:kkmtInfo?kkmtInfo.name:'機械名取得待ち',maker:kkmtInfo?kkmtInfo.maker:'',model:kkmtInfo&&kkmtInfo.model?kkmtInfo.model:code,stdHours:estimateStd(kkmtInfo).hours,stdBasis:estimateStd(kkmtInfo).basis,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
    if(m.status==='done'){m.status='doing';m.note='再掃除';}
    latest.records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),when:when,personId:me.id,personName:me.name,code:code,hours:hrs});
   });
