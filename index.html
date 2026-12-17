@@ -558,7 +558,6 @@ function renderDetail(){
  var p=pct(m);
  var adminBtns=isAdmin?'<div class="adminBtns">'
   +(m.status==='done'?'<div class="row"><button id="reopenBtn" type="button">掃除中に戻す</button></div>':'')
-  +'<div class="row"><button id="editStdBtn" type="button">目安を直す</button><button id="editBaseBtn" type="button">開始前実績を直す</button></div>'
   +(m.name==='機械名取得待ち'?'<div class="row"><button id="refillBtn" type="button">機械情報を取り直す</button></div>':'')
   +'<div class="row"><button id="delMachineBtn" type="button" class="danger">この機械を工程表から消す</button></div>'
   +'<div id="delBox" class="hidden"><div class="msg">'+(recs.length?'この機械の記録'+recs.length+'件（'+sumHoursOf(recs)+'時間）も一緒に消えます。':'')+'管理側パスワードを入れてください。</div>'
@@ -577,6 +576,7 @@ function renderDetail(){
    +'<div id="completeBox" class="hidden"><div class="row"><input id="completePw" type="password" placeholder="完了パスワード" autocomplete="off">'
    +'<button id="completeOkBtn" type="button" class="primary">完了</button></div><div class="msg" id="completeMsg"></div></div>'
    :(m.completedBy?'<div class="hours">完了した人 '+esc(nameOf(m.completedBy,m.completedByName))+'</div>':''))
+  +'<div class="adminBtns"><div class="row"><button id="editStdBtn" type="button">目安を直す</button><button id="editBaseBtn" type="button">開始前実績を直す</button></div></div>'
   +adminBtns
   +'</div>'
   +'<div id="kkmtInfo"><div class="msg">機械情報を読み込んでいます…</div></div>'
@@ -602,6 +602,8 @@ function renderDetail(){
   $('completeOkBtn').onclick=doComplete;
   $('completePw').addEventListener('keydown',function(e){if(e.key==='Enter')doComplete();});
  }
+ $('editStdBtn').onclick=function(){editNumber(this,m.code,'stdHours','目安時間（人時間）');};
+ $('editBaseBtn').onclick=function(){editNumber(this,m.code,'baseHours','記録開始前の実績（人時間）');};
  if(isAdmin){
   if($('reopenBtn'))$('reopenBtn').onclick=function(){
    if(!confirm(m.code+' を掃除中に戻しますか？'))return;
@@ -612,8 +614,6 @@ function renderDetail(){
     });render();
    });
   };
-  $('editStdBtn').onclick=function(){editNumber(this,m.code,'stdHours','目安時間（人時間）');};
-  $('editBaseBtn').onclick=function(){editNumber(this,m.code,'baseHours','記録開始前の実績（人時間）');};
   if($('refillBtn'))$('refillBtn').onclick=function(){var btn=this;guarded(btn,async function(){
    delete kkmtCache[m.code];
    var info=await fetchKkmt(m.code);
@@ -658,10 +658,10 @@ function editNumber(btn,code,field,label){
  var n=parseFloat(v);
  if(!(n>=0)||(field==='stdHours'&&!(n>0))){alert('数字を入れてください。');return;}
  guarded(btn,async function(){
-  await saveBoard(label+'を変更: '+code,function(latest){
+  await saveBoard(label+'を変更: '+code+' '+n+'（'+me.name+'）',function(latest){
    var mm=findMachine(latest,code);if(!mm)throw new Error('この機械はもうありません。');
    mm[field]=n;
-   if(field==='stdHours'){mm.stdOverride=true;mm.stdBasis='管理側で設定';}
+   if(field==='stdHours'){mm.stdOverride=true;mm.stdBasis='手で設定・'+me.name;}
   });render();
  });
 }
