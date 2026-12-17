@@ -26,7 +26,10 @@ button.big{width:100%;padding:17px;font-size:17px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .model{font-weight:900;font-size:18px}.code{font-size:12px;color:#777;letter-spacing:.05em;margin-top:2px}
 .pct{font-weight:900;font-size:28px;white-space:nowrap;color:#f06400}
-.bigPct{font-size:42px;font-weight:900;color:#f06400}
+.bigPct{font-size:42px;font-weight:900;color:#f06400;text-align:right}
+.pctLabel{display:block;font-size:11px;color:#888;font-weight:800;text-align:right;line-height:1;margin-bottom:2px}
+.doneSub{font-size:12px;color:#777;font-weight:700;margin-top:3px}
+.donePct{text-align:right;white-space:nowrap}.donePct b{font-size:20px;color:#f06400}
 .bar{height:16px;background:#f0f0f1;border-radius:999px;overflow:hidden;margin-top:10px}
 .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f06400,#ff9a3d)}
 .fill.y{background:linear-gradient(90deg,#f06400,#ffb020)}
@@ -376,7 +379,7 @@ function card(m){
  }
  var p=pct(m);
  return '<button type="button" class="card" data-detail="'+esc(m.code)+'"><div class="top"><div><div class="model">'+esc(m.model)+'</div>'
- +'<div class="code">'+esc(m.code)+(m.name&&m.name!=='機械名取得待ち'?' ・ '+esc(m.name):'')+'</div></div><div class="pct">'+p+'%</div></div>'
+ +'<div class="code">'+esc(m.code)+(m.name&&m.name!=='機械名取得待ち'?' ・ '+esc(m.name):'')+'</div></div><div class="pct"><span class="pctLabel">目安の</span>'+p+'%</div></div>'
  +'<div class="bar"><div class="fill '+fillClass(p)+'" style="width:'+Math.min(100,p)+'%"></div></div>'
  +'<div class="hours">'+machineHours(m)+' / 目安'+esc(m.stdHours)+'人時間</div>'
  +'<div style="font-size:12px;color:#f06400;margin-top:3px;font-weight:700">'+esc(forecast(m))+'</div></button>';
@@ -417,7 +420,7 @@ function renderDetail(){
   '<div class="row" style="margin:0 0 10px"><button id="backBtn" type="button">← 戻る</button></div>'
   +'<div class="box"><div class="top"><div><div class="model" style="font-size:21px">'+esc(m.model)+'</div>'
   +'<div class="code">'+esc(m.code)+' ・ '+(m.status==='done'?'完了':'掃除中')+'</div></div>'
-  +'<div class="bigPct">'+p+'%</div></div>'
+  +'<div class="bigPct"><span class="pctLabel">目安の</span>'+p+'%</div></div>'
   +'<div class="bar"><div class="fill '+fillClass(p)+'" style="width:'+Math.min(100,p)+'%"></div></div>'
   +'<div class="hours">'+machineHours(m)+' / 目安'+esc(m.stdHours)+'人時間'+(m.stdBasis?'（'+esc(m.stdBasis)+'）':'')+'</div>'
   +'<div class="hours" style="color:#f06400;font-size:15px">'+esc(forecast(m))+'</div>'
@@ -524,7 +527,9 @@ function renderBoard(){
   .sort(function(a,b){return String(b.completedAt||'').localeCompare(String(a.completedAt||''));});
  $('doing').innerHTML=doing.map(card).join('')||'<div class="box">'+(isAdmin?'掃除中はありません。':'まだ自分の機械はありません。バーコードをスキャンして登録してください。')+'</div>';
  $('done').innerHTML=done.map(function(m){
-  return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'"><span>'+esc(m.model)+' <span class="code">'+esc(m.code)+'</span></span><b>'+esc(m.completedAt?'完了 '+m.completedAt:'完了')+'</b></button>';
+  return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'"><span><b>'+esc(m.model)+'</b> <span class="code">'+esc(m.code)+'</span>'
+   +'<div class="doneSub">'+machineHours(m)+' / 目安'+esc(m.stdHours)+'人時間</div></span>'
+   +'<span class="donePct"><span class="pctLabel">目安の</span><b>'+pct(m)+'%</b><div class="doneSub">'+esc(m.completedAt?'完了 '+m.completedAt:'完了')+'</div></span></button>';
  }).join('')||'<div class="rec">完了はありません。</div>';
 }
 function findRecordIndex(list,rec){
