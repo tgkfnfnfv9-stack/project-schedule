@@ -75,19 +75,6 @@
       "status": "doing",
       "baseHours": 0,
       "note": "新規"
-    },
-    {
-      "baseHours": 87,
-      "code": "P009292",
-      "maker": "ファナック",
-      "model": "α-T14iFS",
-      "name": "ドリリングセンター",
-      "note": "完了 11/6",
-      "status": "done",
-      "stdHours": 45,
-      "stdBasis": "ドリリング/セル 25+0.06×X（X300）",
-      "type": "Machine",
-      "completedAt": "2026-11-06"
     }
   ],
   "people": [
