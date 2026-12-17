@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P008974",
+      "type": "Machine",
+      "name": "立型マシニングセンター",
+      "maker": "森精機",
+      "model": "NVX5080/40",
+      "stdHours": 80,
+      "stdBasis": "マシニング 40+0.05×X（X800）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P098973",
       "type": "Machine",
       "name": "機械名取得待ち",
@@ -220,6 +232,14 @@
       "hours": 8,
       "when": "2026-12-17 16:34",
       "code": "P098973"
+    },
+    {
+      "id": "mxr8vg9q14kph",
+      "personId": "dora",
+      "personName": "ドラ",
+      "hours": 8,
+      "when": "2026-12-17 16:35",
+      "code": "P008974"
     }
   ],
   "settings": {
