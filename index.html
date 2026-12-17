@@ -168,9 +168,9 @@ button:disabled{opacity:.5}
 <div class="box">
 <b>全部の端末で保存できるようにする</b>
 <div class="msg" id="sharedState"></div>
-<div class="msg">鍵をパスワードで暗号化して記録データに入れます。ログインした端末は鍵の入力なしで保存できます。<br>記録データは公開なので、パスワードは<b>10文字以上・英字と数字をまぜて</b>ください（ここで決めたものが新しいパスワードになります）。</div>
-<div class="row"><input id="sharedCommonPw" type="password" placeholder="掃除班の共通パスワード（新）" autocomplete="new-password"></div>
-<div class="row"><input id="sharedAdminPw" type="password" placeholder="管理側パスワード（新）" autocomplete="new-password"></div>
+<div class="msg">鍵をパスワードで暗号化して記録データに入れます。ログインした端末は鍵の入力なしで保存できます。<br>パスワードは<b>4桁以上</b>（数字だけでもOK）。記録データは公開なので、<b>8桁以上がおすすめ</b>です（ここで決めたものが新しいパスワードになります）。</div>
+<div class="row"><input id="sharedCommonPw" type="password" placeholder="掃除班の共通パスワード（新・4桁以上）" inputmode="numeric" autocomplete="new-password"></div>
+<div class="row"><input id="sharedAdminPw" type="password" placeholder="管理側パスワード（新・4桁以上）" inputmode="numeric" autocomplete="new-password"></div>
 <div class="row"><button id="sharedOnBtn" type="button" class="primary" style="flex:1">有効にする</button><button id="sharedOffBtn" type="button" style="flex:1">やめる</button></div>
 <div class="msg" id="sharedMsg"></div>
 </div>
@@ -241,7 +241,8 @@ async function openToken(pw,box){
  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64Buf(box.iv)},key,b64Buf(box.ct));
  return new TextDecoder().decode(pt);
 }
-function strongPw(pw){return pw.length>=10&&/[A-Za-z]/.test(pw)&&/[0-9]/.test(pw);}
+function strongPw(pw){return pw.length>=4;}
+function shortPwOk(pw){return pw.length>=8||confirm('「'+pw.length+'桁」は短いので、記録データ（公開）から総当たりで破られやすくなります。8桁以上がおすすめです。このまま使いますか？');}
 function b64encode(text){
  var bytes=new TextEncoder().encode(text),bin='';
  for(var i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
@@ -1065,7 +1066,7 @@ function changePassword(btn,which,inputId){
  var pw=$(inputId).value;
  if(pw.length<4){$('pwMsg').textContent='4文字以上にしてください。';return;}
  var shared=board.settings.sharedToken&&which!=='complete';
- if(shared&&!strongPw(pw)){$('pwMsg').textContent='全端末で保存を使っている間は、10文字以上で英字と数字をまぜてください。';return;}
+ if(shared&&!shortPwOk(pw))return;
  if(which==='complete'){if(!confirm('完了パスワードを変えますか？'))return;}
  else if(!confirm((which==='common'?'掃除班の共通':'管理側の')+'パスワードを変えますか？覚えているログインは、次に開いた時にログインし直しになります。'))return;
  guarded(btn,async function(){
@@ -1086,8 +1087,9 @@ function changePassword(btn,which,inputId){
 $('sharedOnBtn').onclick=function(){
  var btn=this,cpw=$('sharedCommonPw').value,apw=$('sharedAdminPw').value;
  if(!token()){$('sharedMsg').textContent='先にこの端末に鍵を入れて「確認」してください。';return;}
- if(!strongPw(cpw)||!strongPw(apw)){$('sharedMsg').textContent='どちらも10文字以上で、英字と数字をまぜてください。';return;}
+ if(!strongPw(cpw)||!strongPw(apw)){$('sharedMsg').textContent='どちらも4桁以上にしてください。';return;}
  if(cpw===apw){$('sharedMsg').textContent='掃除班と管理側は別のパスワードにしてください。';return;}
+ if(!shortPwOk(cpw)||!shortPwOk(apw))return;
  if(!confirm('有効にしますか？掃除班・管理側のパスワードがこの2つに変わり、みんな新しいパスワードでログインし直しになります。'))return;
  $('sharedMsg').textContent='暗号化しています…';
  guarded(btn,async function(){
