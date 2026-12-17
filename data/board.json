@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P008960",
+      "type": "Machine",
+      "name": "横型マシニングセンター",
+      "maker": "OKK",
+      "model": "HP400",
+      "stdHours": 95,
+      "stdBasis": "横型マシニング 55+0.06×X（X630）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P009212",
       "type": "Machine",
       "name": "ＮＣワイヤーカット",
@@ -168,6 +180,26 @@
       "hours": 8,
       "when": "2026-12-17 16:32",
       "code": "P009212"
+    },
+    {
+      "id": "mxr8tevxgqjiu",
+      "personId": "paneru",
+      "personName": "パネル",
+      "hours": 8,
+      "when": "2026-12-17 16:33",
+      "code": "P008960"
+    },
+    {
+      "when": "2026-12-17 16:33",
+      "code": "P008960",
+      "id": "mxr8tew0ck24u",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "paneru",
+      "byName": "パネル",
+      "count": 2,
+      "each": 7.5,
+      "hours": 15
     }
   ],
   "settings": {
