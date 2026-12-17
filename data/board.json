@@ -85,8 +85,8 @@
       "name": "立型マシニングセンター",
       "note": "完了 11/20",
       "status": "done",
-      "stdHours": 90,
-      "stdBasis": "マシニングセンター"
+      "stdHours": 100,
+      "stdBasis": "マシニングセンター X1020"
     },
     {
       "baseHours": 78,
@@ -96,8 +96,8 @@
       "name": "立型マシニングセンター",
       "note": "完了 12/12",
       "status": "done",
-      "stdHours": 90,
-      "stdBasis": "マシニングセンター"
+      "stdHours": 100,
+      "stdBasis": "マシニングセンター X1020"
     },
     {
       "baseHours": 75,

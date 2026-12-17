@@ -208,7 +208,7 @@ function estimateStd(info){
  var name=(info.name||'').replace(/\s/g,'');
  var spec=(info.spec||'').replace(/,/g,'');
  var strokeX=numAfter(spec,['ストロークX','ｽﾄﾛｰｸX','ストローク\\s*X','Xストローク']);
- if(!strokeX){var sm=spec.match(/ストローク[^0-9]*([0-9]+)/);if(sm)strokeX=parseFloat(sm[1]);}
+ if(!strokeX){var sm=spec.match(/(?:ストローク|ｽﾄﾛｰｸ)\s*X?\s*([0-9]+)/);if(sm)strokeX=parseFloat(sm[1]);}
  var table=numAfter(spec,['テーブルサイズ','ﾃｰﾌﾞﾙｻｲｽﾞ']);
  var swing=numAfter(spec,['テーブル上の振り','振り','最大加工径','チャックサイズ']);
  var center=numAfter(spec,['心間','最大加工長']);
