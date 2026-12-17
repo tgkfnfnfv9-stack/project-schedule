@@ -1,18 +1,6 @@
 {
   "machines": [
     {
-      "code": "P009000",
-      "type": "Machine",
-      "name": "ドリリングセンター",
-      "maker": "ファナック",
-      "model": "α-T14iBL",
-      "stdHours": 65,
-      "stdBasis": "ドリリング/セル 25+0.06×X（X700）",
-      "status": "doing",
-      "baseHours": 0,
-      "note": "新規"
-    },
-    {
       "code": "P008000",
       "type": "Machine",
       "name": "立型マシニングセンター",
@@ -262,18 +250,6 @@
       "personName": "管理者",
       "code": "P008000",
       "hours": 8
-    },
-    {
-      "when": "2026-12-17 15:01",
-      "code": "P009000",
-      "id": "mxr5ifr7771v6",
-      "personId": "timee",
-      "personName": "タイミー",
-      "by": "mi",
-      "byName": "mi",
-      "count": 1,
-      "each": 4,
-      "hours": 4
     }
   ],
   "settings": {
