@@ -1,18 +1,6 @@
 {
   "machines": [
     {
-      "code": "P008779",
-      "type": "Machine",
-      "name": "タッピングセンター",
-      "maker": "ブラザー",
-      "model": "TC-S2A",
-      "stdHours": 70,
-      "stdBasis": "ドリリング/セル 45+0.05×X（X480）",
-      "status": "doing",
-      "baseHours": 0,
-      "note": "新規"
-    },
-    {
       "code": "P009203",
       "type": "Machine",
       "name": "タッピングセンター",
@@ -245,14 +233,6 @@
       "count": 2,
       "each": 7.5,
       "hours": 15
-    },
-    {
-      "id": "mxr9qwgrzgr7i",
-      "personId": "suzuki",
-      "personName": "鈴木",
-      "hours": 8,
-      "when": "2026-12-17 16:59",
-      "code": "P008779"
     }
   ],
   "settings": {
