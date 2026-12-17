@@ -6,11 +6,12 @@
       "name": "立型マシニングセンター",
       "maker": "オークマ",
       "model": "MILLAC-561V",
-      "stdHours": 95,
-      "stdBasis": "マシニング 40+0.05×X（X1050）",
+      "stdHours": 50,
+      "stdBasis": "管理側で設定",
       "status": "doing",
       "baseHours": 1,
-      "note": "新規"
+      "note": "新規",
+      "stdOverride": true
     },
     {
       "baseHours": 67,
