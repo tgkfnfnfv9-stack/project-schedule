@@ -510,6 +510,8 @@ function machineHours(m){
  board.records.forEach(function(r){if(r.code===m.code)sum+=Number(r.hours||0);});
  return Math.round(sum*10)/10;
 }
+/* この機械のタイミー合計（時間・のべ人数） */
+function timeeOf(code){var h=0,n=0;board.records.forEach(function(r){if(r.code===code&&isTimee(r)){h+=Number(r.hours||0);n+=Number(r.count||1);}});return {h:Math.round(h*10)/10,n:n};}
 function pct(m){return m.stdHours>0?Math.round(machineHours(m)/m.stdHours*100):0;}
 function fillClass(p){return p>=100?'r':(p>=85?'y':'g');}
 
@@ -542,6 +544,7 @@ function card(m){
  +'<div class="tModel">'+esc(m.model)+'</div>'
  +'<div class="tSub">'+esc(m.code)+'</div>'
  +'<div class="tSub">'+machineHours(m)+' / '+esc(m.stdHours)+'h</div>'
+ +(function(){var t=timeeOf(m.code);return t.h?'<div class="tSub" style="color:#f06400">タイミー '+t.h+'h</div>':'';})()
  +'<div class="tFc">'+esc(shortForecast(m))+'</div></button>';
 }
 /* 在庫板・機械ページへのボタンは管理側だけ */
@@ -562,7 +565,7 @@ function renderDetail(){
  }
  var recs=board.records.filter(function(r){return r.code===m.code;}).slice().reverse();
  var byPerson={};
- recs.forEach(function(r){var n=nameOf(r.personId,r.personName);byPerson[n]=(byPerson[n]||0)+Number(r.hours||0);});
+ recs.forEach(function(r){var n=isTimee(r)?'タイミー（のべ'+timeeOf(m.code).n+'人）':nameOf(r.personId,r.personName);byPerson[n]=(byPerson[n]||0)+Number(r.hours||0);});
  var personRows=Object.keys(byPerson).sort(function(a,b){return byPerson[b]-byPerson[a];}).map(function(name){
   return '<div class="rec"><span><b>'+esc(name)+'</b></span><span>'+Math.round(byPerson[name]*10)/10+'時間</span></div>';
  }).join('');
@@ -587,6 +590,7 @@ function renderDetail(){
   +'<div class="bigPct"><span class="pctLabel">目安の</span>'+p+'%</div></div>'
   +'<div class="bar"><div class="fill '+fillClass(p)+'" style="width:'+Math.min(100,p)+'%"></div></div>'
   +'<div class="hours">'+machineHours(m)+' / 目安'+esc(m.stdHours)+'人時間'+(m.stdBasis?'（'+esc(m.stdBasis)+'）':'')+'</div>'
+  +(function(){var t=timeeOf(m.code);return t.h?'<div class="hours" style="color:#f06400">うちタイミー '+t.h+'時間（のべ'+t.n+'人）</div>':'';})()
   +'<div class="hours" style="color:#f06400;font-size:15px">'+esc(forecast(m))+'</div>'
   +(m.status!=='done'?'<div class="row"><button id="completeBtn" type="button" class="primary" style="flex:1">完了にする</button></div>'
    +'<div id="completeBox" class="hidden"><div class="row"><input id="completePw" type="password" placeholder="完了パスワード" autocomplete="off">'
@@ -757,13 +761,12 @@ function renderLog(){
  var all=board.records.map(function(r,i){return {r:r,i:i};})
   .filter(function(x){if(!isAdmin)return mineRec(x.r);if(logGroup&&recGroup(x.r)!==logGroup)return false;if(range){var w=String(x.r.when||'').slice(0,10);if(w<range[0]||w>range[1])return false;}return !logPerson||x.r.personId===logPerson;}).reverse();
  var shown=all.slice(0,logLimit);
- /* 絞り込んだ記録の合計（タイミーは別に出す） */
- var tot=0,tmH=0,tmN=0;
- all.forEach(function(x){var h=Number(x.r.hours||0);tot+=h;if(isTimee(x.r)){tmH+=h;tmN+=Number(x.r.count||1);}});
+ /* 絞り込んだ記録の合計 */
+ var tot=0;
+ all.forEach(function(x){tot+=Number(x.r.hours||0);});
  var r1=function(v){return Math.round(v*10)/10;};
  $('logTotal').className=isAdmin&&all.length?'box':'hidden';
- $('logTotal').innerHTML='<div class="rec" style="border:0;padding:0"><span>合計（'+all.length+'件）</span><b>'+r1(tot)+'時間</b></div>'
-  +'<div class="rec" style="border:0;padding:4px 0 0;color:#f06400"><span>うちタイミー（のべ'+tmN+'人）</span><b>'+r1(tmH)+'時間</b></div>';
+ $('logTotal').innerHTML='<div class="rec" style="border:0;padding:0"><span>合計（'+all.length+'件）</span><b>'+r1(tot)+'時間</b></div>';
  $('logMoreRow').className=all.length>logLimit?'row':'row hidden';
  $('myRecords').innerHTML=shown.map(function(x){
   var r=x.r,i=x.i;
