@@ -9,7 +9,8 @@
       "note": "未完",
       "status": "doing",
       "stdHours": 70,
-      "stdBasis": "マシニング 40+0.05×X（X560）"
+      "stdBasis": "マシニング 40+0.05×X（X560）",
+      "type": "Machine"
     },
     {
       "baseHours": 62.5,
@@ -20,7 +21,8 @@
       "note": "未完",
       "status": "doing",
       "stdHours": 65,
-      "stdBasis": "ドリリング/セル 25+0.06×X（X700）"
+      "stdBasis": "ドリリング/セル 25+0.06×X（X700）",
+      "type": "Machine"
     },
     {
       "baseHours": 60,
@@ -31,7 +33,8 @@
       "note": "未完",
       "status": "doing",
       "stdHours": 80,
-      "stdBasis": "マシニング 40+0.05×X（X762）"
+      "stdBasis": "マシニング 40+0.05×X（X762）",
+      "type": "Machine"
     },
     {
       "baseHours": 49.5,
@@ -42,7 +45,8 @@
       "note": "未完",
       "status": "doing",
       "stdHours": 70,
-      "stdBasis": "ドリリング/セル 25+0.06×X"
+      "stdBasis": "ドリリング/セル 25+0.06×X",
+      "type": "Machine"
     },
     {
       "baseHours": 44,
@@ -53,7 +57,8 @@
       "note": "未完",
       "status": "doing",
       "stdHours": 85,
-      "stdBasis": "マシニング 40+0.05×X（X900）"
+      "stdBasis": "マシニング 40+0.05×X（X900）",
+      "type": "Machine"
     },
     {
       "baseHours": 38.5,
@@ -64,7 +69,8 @@
       "note": "未完",
       "status": "doing",
       "stdHours": 65,
-      "stdBasis": "ドリリング/セル 25+0.06×X（X700）"
+      "stdBasis": "ドリリング/セル 25+0.06×X（X700）",
+      "type": "Machine"
     },
     {
       "baseHours": 117,
@@ -75,7 +81,8 @@
       "note": "完了 12/12",
       "status": "done",
       "stdHours": 115,
-      "stdBasis": "横型マシニング 55+0.06×X"
+      "stdBasis": "横型マシニング 55+0.06×X",
+      "type": "Machine"
     },
     {
       "baseHours": 110,
@@ -86,7 +93,8 @@
       "note": "完了 11/20",
       "status": "done",
       "stdHours": 90,
-      "stdBasis": "マシニング 40+0.05×X（X1020）"
+      "stdBasis": "マシニング 40+0.05×X（X1020）",
+      "type": "Machine"
     },
     {
       "baseHours": 78,
@@ -97,7 +105,8 @@
       "note": "完了 12/12",
       "status": "done",
       "stdHours": 90,
-      "stdBasis": "マシニング 40+0.05×X（X1020）"
+      "stdBasis": "マシニング 40+0.05×X（X1020）",
+      "type": "Machine"
     },
     {
       "baseHours": 75,
@@ -108,7 +117,8 @@
       "note": "完了 11/10",
       "status": "done",
       "stdHours": 75,
-      "stdBasis": "NC旋盤 35+0.09×振り"
+      "stdBasis": "NC旋盤 35+0.09×振り",
+      "type": "Machine"
     },
     {
       "baseHours": 87,
@@ -119,7 +129,8 @@
       "note": "完了 11/6",
       "status": "done",
       "stdHours": 45,
-      "stdBasis": "ドリリング/セル 25+0.06×X（X300）"
+      "stdBasis": "ドリリング/セル 25+0.06×X（X300）",
+      "type": "Machine"
     },
     {
       "baseHours": 37.5,
@@ -130,7 +141,8 @@
       "note": "完了 12/9",
       "status": "done",
       "stdHours": 55,
-      "stdBasis": "研削/研磨 30+0.05×大きさ（心間500）"
+      "stdBasis": "研削/研磨 30+0.05×大きさ（心間500）",
+      "type": "Machine"
     }
   ],
   "people": [

@@ -83,6 +83,13 @@ button.big{width:100%;padding:17px;font-size:17px}
 <div id="scanArea"></div>
 <div class="msg" id="msg"></div>
 </div>
+<div id="kindToggle" class="tabs" style="margin-top:16px">
+<button id="kindMachine" type="button" class="on">機械</button>
+<button id="kindTool" type="button">工具</button>
+</div>
+<div class="row" id="kindSearchRow" style="margin-bottom:10px">
+<input id="kindSearch" placeholder="コード・型式で絞る">
+</div>
 <h2>掃除中</h2><div id="doing"></div>
 <h2>完了</h2><div id="done"></div>
 </div>
@@ -141,7 +148,7 @@ button.big{width:100%;padding:17px;font-size:17px}
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
 var OWNER='tgkfnfnfv9-stack',REPO='project-schedule',BRANCH='main',PATH='data/board.json';
-var board=null,me=null,tab='board',detail=null;
+var board=null,me=null,tab='board',detail=null,kind='Machine',kindQuery='';
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function token(){return localStorage.getItem('ps_github_token')||'';}
@@ -272,6 +279,9 @@ function machineHours(m){
 }
 function pct(m){return m.stdHours>0?Math.round(machineHours(m)/m.stdHours*100):0;}
 function card(m,manage){
+ if((m.type||'Machine')==='Tool'){
+  return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'" style="color:#111;border-bottom:1px solid #e6e6e8"><span><b>'+esc(m.model)+'</b> <span class="code">'+esc(m.code)+' '+(m.name||'')+'</span></span><b style="color:#f06400">'+pct(m)+'%</b></button>';
+ }
  var p=pct(m),cls=p>=100?'r':(p>=85?'y':'g');
  var action=manage?'<div class="row"><button type="button" data-done="'+esc(m.code)+'">完了にする</button></div>':'';
  return '<button type="button" class="card" data-detail="'+esc(m.code)+'"><div class="top"><div><div class="model">'+esc(m.model)+'</div>'
@@ -336,6 +346,10 @@ function render(){
  $('appScreen').className=logged?'':'hidden';
  if(!logged||!board)return;
  $('whoLabel').textContent=me.name;
+ $('kindToggle').style.display=me.role==='admin'?'flex':'none';
+ $('kindSearchRow').style.display=me.role==='admin'?'flex':'none';
+ $('kindMachine').className=kind==='Machine'?'on':'';
+ $('kindTool').className=kind==='Tool'?'on':'';
  var isAdmin=me.role==='admin';
  $('tabSettings').style.display=isAdmin?'':'none';
  if(!isAdmin&&tab!=='mine')tab='board';
@@ -351,7 +365,12 @@ function render(){
  if(showDetail)renderDetail();
  var myCodes={};
  board.records.forEach(function(r){if(r.personId===me.id)myCodes[r.code]=true;});
- var visible=function(m){return me.role==='admin'||myCodes[m.code];};
+ var visible=function(m){
+  if(me.role!=='admin')return myCodes[m.code];
+  if((m.type||'Machine')!==kind)return false;
+  if(kindQuery&&((m.code+' '+m.model+' '+(m.name||'')).toUpperCase().indexOf(kindQuery)<0))return false;
+  return true;
+ };
  var doing=board.machines.filter(function(m){return m.status==='doing'&&visible(m);});
  var done=board.machines.filter(function(m){return m.status==='done'&&visible(m);});
  $('doing').innerHTML=doing.map(function(m){return card(m,false);}).join('')||'<div class="box">'+(me.role==='admin'?'掃除中の機械はありません。':'まだ自分の機械はありません。バーコードをスキャンして登録してください。')+'</div>';
@@ -410,7 +429,7 @@ function render(){
    if(!r||(me.role!=='admin'&&r.personId!==me.id))throw new Error('記録が変わっています。更新してから直してください。');
    r.code=newCode;r.hours=newHrs;
    var m=latest.machines.filter(function(x){return x.code===newCode;})[0];
-   if(!m){latest.machines.unshift({code:newCode,name:info?info.name:'機械名取得待ち',maker:info?info.maker:'',model:info&&info.model?info.model:newCode,stdHours:estimateStd(info).hours,stdBasis:estimateStd(info).basis,status:'doing',baseHours:0,note:'新規'});}
+   if(!m){latest.machines.unshift({code:newCode,type:info&&info.type?info.type:'Machine',name:info?info.name:'機械名取得待ち',maker:info?info.maker:'',model:info&&info.model?info.model:newCode,stdHours:estimateStd(info).hours,stdBasis:estimateStd(info).basis,status:'doing',baseHours:0,note:'新規'});}
   });render();alert('直しました。');}catch(e){alert(e.message);}
  };});
  document.querySelectorAll('[data-mydel]').forEach(function(b){b.onclick=async function(){
@@ -460,6 +479,9 @@ $('loginBtn').onclick=async function(){
 $('logoutBtn').onclick=function(){me=null;detail=null;localStorage.removeItem('ps_user_id');render();};
 $('reloadBtn').onclick=async function(){try{await loadBoard();render();}catch(e){alert(e.message);}};
 $('tabBoard').onclick=function(){tab='board';render();};
+$('kindMachine').onclick=function(){kind='Machine';render();};
+$('kindTool').onclick=function(){kind='Tool';render();};
+$('kindSearch').addEventListener('input',function(){kindQuery=$('kindSearch').value.trim().toUpperCase();render();var el=$('kindSearch');el.focus();el.setSelectionRange(el.value.length,el.value.length);});
 $('tabMine').onclick=function(){tab='mine';render();};
 $('tabSettings').onclick=function(){tab='settings';render();};
 $('code').addEventListener('change',showMachine);
@@ -476,7 +498,7 @@ $('addBtn').onclick=async function(){
  try{
   await saveBoard('掃除登録: '+code+' '+hrs+'時間（'+me.name+'）',function(latest){
    var m=latest.machines.filter(function(x){return x.code===code;})[0];
-   if(!m){m={code:code,name:kkmtInfo?kkmtInfo.name:'機械名取得待ち',maker:kkmtInfo?kkmtInfo.maker:'',model:kkmtInfo&&kkmtInfo.model?kkmtInfo.model:code,stdHours:estimateStd(kkmtInfo).hours,stdBasis:estimateStd(kkmtInfo).basis,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
+   if(!m){m={code:code,type:kkmtInfo&&kkmtInfo.type?kkmtInfo.type:'Machine',name:kkmtInfo?kkmtInfo.name:'機械名取得待ち',maker:kkmtInfo?kkmtInfo.maker:'',model:kkmtInfo&&kkmtInfo.model?kkmtInfo.model:code,stdHours:estimateStd(kkmtInfo).hours,stdBasis:estimateStd(kkmtInfo).basis,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
    if(m.status==='done'){m.status='doing';m.note='再掃除';}
    latest.records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),when:when,personId:me.id,personName:me.name,code:code,hours:hrs});
   });
