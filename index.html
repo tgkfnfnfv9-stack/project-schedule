@@ -35,6 +35,15 @@ button.big{width:100%;padding:17px;font-size:17px}
 .fill.y{background:linear-gradient(90deg,#f06400,#ffb020)}
 .fill.r{background:linear-gradient(90deg,#111,#f06400)}
 .hours{font-size:13px;color:#666;margin-top:7px;font-weight:800}
+#doing{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:8px}#doing>.box{grid-column:1/-1}
+.tile{background:#fff;border:1px solid #e6e6e8;border-radius:16px;padding:10px 4px 9px;cursor:pointer;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;color:#111;min-width:0;width:100%}
+.ring{--c:#f06400;width:86px;height:86px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#ececee 0);display:grid;place-items:center;flex:0 0 auto}
+.ring.y{--c:#ffa000}.ring.r{--c:#111}
+.ring>span{width:66px;height:66px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:21px;line-height:1;color:#f06400}
+.ring>span small{font-size:9px;color:#888;font-weight:800;margin-bottom:2px}
+.tModel{font-weight:900;font-size:14px;margin-top:7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tSub{font-size:11px;color:#777;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.tFc{font-size:11px;color:#f06400;font-weight:800;margin-top:2px}
 .doneRow{display:flex;justify-content:space-between;gap:8px;padding:13px 4px;border-bottom:1px solid #e6e6e8;font-size:15px;cursor:pointer;width:100%;background:none;border-top:0;border-left:0;border-right:0;border-radius:0;text-align:left;color:#111}
 .msg{font-size:13px;color:#555;margin-top:9px;line-height:1.6}
 .rec{font-size:14px;padding:10px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
@@ -472,16 +481,21 @@ function forecast(m){
  var md=(d.getMonth()+1)+'/'+d.getDate();
  return '残り'+remain+'人時間 ・ '+n+'人'+(assumed?'（仮）':'')+'で約'+days+'日 ・ 完了目安 '+md;
 }
+function shortForecast(m){
+ var remain=Math.round((Number(m.stdHours||0)-machineHours(m))*10)/10;
+ if(remain<=0)return '完了確認待ち';
+ var f=forecast(m).match(/完了目安 (\S+)$/);
+ return '残り'+remain+'h'+(f?' ・ '+f[1]:'');
+}
+/* 掃除中は丸（目安に対する%の分だけ円が埋まる） */
 function card(m){
- if(kindOf(m)==='Tool'){
-  return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'"><span><b>'+esc(m.model)+'</b> <span class="code">'+esc(m.code)+' '+esc(m.name||'')+'</span><div style="font-size:11px;color:#f06400;font-weight:700">'+esc(forecast(m))+'</div></span><b style="color:#f06400">'+pct(m)+'%</b></button>';
- }
  var p=pct(m);
- return '<button type="button" class="card" data-detail="'+esc(m.code)+'"><div class="top"><div><div class="model">'+esc(m.model)+'</div>'
- +'<div class="code">'+esc(m.code)+(m.name&&m.name!=='機械名取得待ち'?' ・ '+esc(m.name):'')+'</div></div><div class="pct"><span class="pctLabel">目安の</span>'+p+'%</div></div>'
- +'<div class="bar"><div class="fill '+fillClass(p)+'" style="width:'+Math.min(100,p)+'%"></div></div>'
- +'<div class="hours">'+machineHours(m)+' / 目安'+esc(m.stdHours)+'人時間</div>'
- +'<div style="font-size:12px;color:#f06400;margin-top:3px;font-weight:700">'+esc(forecast(m))+'</div></button>';
+ return '<button type="button" class="tile" data-detail="'+esc(m.code)+'">'
+ +'<div class="ring '+fillClass(p)+'" style="--p:'+Math.min(100,Math.max(0,p))+'"><span><small>目安の</small>'+p+'%</span></div>'
+ +'<div class="tModel">'+esc(m.model)+'</div>'
+ +'<div class="tSub">'+esc(m.code)+'</div>'
+ +'<div class="tSub">'+machineHours(m)+' / '+esc(m.stdHours)+'h</div>'
+ +'<div class="tFc">'+esc(shortForecast(m))+'</div></button>';
 }
 function linkButtons(code){
  var c=encodeURIComponent(code);
