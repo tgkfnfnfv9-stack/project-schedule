@@ -221,12 +221,6 @@
       "name": "mi",
       "role": "worker",
       "active": true
-    },
-    {
-      "id": "0000",
-      "name": "ドラ",
-      "role": "worker",
-      "active": true
     }
   ],
   "records": [
