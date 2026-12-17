@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009212",
+      "type": "Machine",
+      "name": "ＮＣワイヤーカット",
+      "maker": "三菱電機",
+      "model": "NA1200",
+      "stdHours": 65,
+      "stdBasis": "ワイヤーカット 30+0.06×X（大きさ不明→標準）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P009431",
       "type": "Machine",
       "name": "立型マシニングセンター",
@@ -148,6 +160,14 @@
       "hours": 8,
       "when": "2026-12-17 16:30",
       "code": "P009431"
+    },
+    {
+      "id": "mxr8rec0cl7b5",
+      "personId": "dara",
+      "personName": "ダラ",
+      "hours": 8,
+      "when": "2026-12-17 16:32",
+      "code": "P009212"
     }
   ],
   "settings": {
