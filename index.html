@@ -359,11 +359,13 @@ function renderDetail(){
    +'<div class="specBox"><b>'+esc(info.name)+' '+esc(info.maker)+' '+esc(info.model)+'</b>'
    +(info.year?'<div class="hours">年式 '+esc(info.year)+'</div>':'')
    +(info.spec?'<div class="specText">'+esc(info.spec)+'</div>':'')
-   +'<div class="row"><a href="https://www.kkmt.co.jp/products/'+esc(m.code)+'" target="_blank" rel="noopener"><button type="button">お客様ページを開く</button></a></div></div>';
+   +'<div class="row"><a href="https://www.kkmt.co.jp/staff/stock_boards/short_search?barcode='+esc(m.code)+'" target="_blank" rel="noopener" style="flex:1"><button type="button" style="width:100%">在庫板を開く</button></a>'
+   +'<a href="https://www.kkmt.co.jp/staff/stocks/short_search?barcode='+esc(m.code)+'" target="_blank" rel="noopener" style="flex:1"><button type="button" style="width:100%">機械ページを開く</button></a></div></div>';
  }).catch(function(){
   var el=$('kkmtInfo');if(!el||detail!==m.code)return;
   el.innerHTML='<div class="specBox"><div class="msg">機械情報が取れませんでした。</div>'
-   +'<div class="row"><a href="https://www.kkmt.co.jp/products/'+esc(m.code)+'" target="_blank" rel="noopener"><button type="button">お客様ページを開く</button></a></div></div>';
+   +'<div class="row"><a href="https://www.kkmt.co.jp/staff/stock_boards/short_search?barcode='+esc(m.code)+'" target="_blank" rel="noopener" style="flex:1"><button type="button" style="width:100%">在庫板を開く</button></a>'
+   +'<a href="https://www.kkmt.co.jp/staff/stocks/short_search?barcode='+esc(m.code)+'" target="_blank" rel="noopener" style="flex:1"><button type="button" style="width:100%">機械ページを開く</button></a></div></div>';
  });
 }
 function render(){
