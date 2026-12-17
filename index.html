@@ -274,10 +274,10 @@ $('loginBtn').onclick=async function(){
   var hash=await sha256($('loginPw').value);
   var expected=person.role==='admin'?board.settings.adminPasswordHash:board.settings.commonPasswordHash;
   if(hash!==expected){$('loginMsg').textContent='IDかパスワードが違います。';return;}
-  me=person;tab='board';detail=null;render();
+  me=person;tab='board';detail=null;localStorage.setItem('ps_user_id',person.id);render();
  }catch(e){$('loginMsg').textContent=e.message;}
 };
-$('logoutBtn').onclick=function(){me=null;detail=null;render();};
+$('logoutBtn').onclick=function(){me=null;detail=null;localStorage.removeItem('ps_user_id');render();};
 $('reloadBtn').onclick=async function(){try{await loadBoard();render();}catch(e){alert(e.message);}};
 $('tabBoard').onclick=function(){tab='board';render();};
 $('tabManage').onclick=function(){tab='manage';render();};
@@ -358,7 +358,12 @@ $('csvBtn').onclick=function(){
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  a.download='掃除記録.csv';a.click();URL.revokeObjectURL(a.href);
 };
-loadBoard().then(function(){$('loginMsg').textContent='';})
+loadBoard().then(function(){
+ var savedId=localStorage.getItem('ps_user_id');
+ var saved=savedId?board.people.filter(function(p){return p.id===savedId&&p.active;})[0]:null;
+ if(saved){me=saved;tab='board';detail=null;render();}
+ else{$('loginMsg').textContent='';}
+})
  .catch(function(e){$('loginMsg').textContent=e.message;});
 </script>
 </body>
