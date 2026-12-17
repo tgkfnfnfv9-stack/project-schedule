@@ -1,18 +1,6 @@
 {
   "machines": [
     {
-      "baseHours": 60,
-      "code": "P009295",
-      "maker": "オークマ",
-      "model": "GENOS M460-VE",
-      "name": "立型マシニングセンター",
-      "note": "未完",
-      "status": "doing",
-      "stdHours": 80,
-      "stdBasis": "マシニング 40+0.05×X（X762）",
-      "type": "Machine"
-    },
-    {
       "baseHours": 51,
       "code": "P009430",
       "maker": "ファナック",
