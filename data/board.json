@@ -1,18 +1,6 @@
 {
   "machines": [
     {
-      "baseHours": 44,
-      "code": "P008933",
-      "maker": "牧野フライス",
-      "model": "V56",
-      "name": "立型マシニングセンター",
-      "note": "未完",
-      "status": "doing",
-      "stdHours": 85,
-      "stdBasis": "マシニング 40+0.05×X（X900）",
-      "type": "Machine"
-    },
-    {
       "baseHours": 38.5,
       "code": "P008885",
       "maker": "ファナック",
