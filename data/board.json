@@ -188,6 +188,12 @@
       "name": "鈴木",
       "role": "worker",
       "active": true
+    },
+    {
+      "id": "mizusawa",
+      "name": "瑞澤",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
