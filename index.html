@@ -166,6 +166,15 @@ button:disabled{opacity:.5}
 <div class="msg" id="tokenMsg"></div>
 </div>
 <div class="box">
+<b>全部の端末で保存できるようにする</b>
+<div class="msg" id="sharedState"></div>
+<div class="msg">鍵をパスワードで暗号化して記録データに入れます。ログインした端末は鍵の入力なしで保存できます。<br>記録データは公開なので、パスワードは<b>10文字以上・英字と数字をまぜて</b>ください（ここで決めたものが新しいパスワードになります）。</div>
+<div class="row"><input id="sharedCommonPw" type="password" placeholder="掃除班の共通パスワード（新）" autocomplete="new-password"></div>
+<div class="row"><input id="sharedAdminPw" type="password" placeholder="管理側パスワード（新）" autocomplete="new-password"></div>
+<div class="row"><button id="sharedOnBtn" type="button" class="primary" style="flex:1">有効にする</button><button id="sharedOffBtn" type="button" style="flex:1">やめる</button></div>
+<div class="msg" id="sharedMsg"></div>
+</div>
+<div class="box">
 <b>データ</b>
 <div class="row"><button id="csvBtn" type="button">記録をCSV保存</button></div>
 </div>
@@ -193,6 +202,46 @@ async function sha256(text){
  var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
  return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
 }
+/* パスワード：PBKDF2（塩付き・遅い）で保存。古いSHA-256も読める */
+var KDF_ITER=310000;
+function bufB64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function b64Buf(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
+function randB64(n){return bufB64(crypto.getRandomValues(new Uint8Array(n)));}
+async function pbkdf2(pw,saltB64,iter){
+ var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+ return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64Buf(saltB64),iterations:iter},base,256);
+}
+async function makePw(pw){var s=randB64(16);return {s:s,i:KDF_ITER,h:bufB64(await pbkdf2(pw,s,KDF_ITER))};}
+/* which: 'common' か 'admin' */
+function pwStamp(settings,which){var k=settings[which+'Pw'];return k?k.h:settings[which+'PasswordHash'];}
+async function checkPw(settings,which,pw){
+ var k=settings[which+'Pw'];
+ if(k)return bufB64(await pbkdf2(pw,k.s,k.i))===k.h;
+ return (await sha256(pw))===settings[which+'PasswordHash'];
+}
+function setPw(settings,which,obj){settings[which+'Pw']=obj;delete settings[which+'PasswordHash'];}
+/* 完了パスワード（未設定なら管理側パスワード） */
+function completeStamp(settings){return settings.completePasswordHash||pwStamp(settings,'admin');}
+async function checkComplete(settings,pw){
+ if(settings.completePasswordHash)return (await sha256(pw))===settings.completePasswordHash;
+ return checkPw(settings,'admin',pw);
+}
+/* 全端末用の鍵：パスワードから作った鍵でAES-GCM暗号化してboard.jsonに置く */
+async function aesKey(pw,saltB64,iter){
+ var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64Buf(saltB64),iterations:iter},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function sealToken(pw,tok){
+ var s=randB64(16),iv=randB64(12),key=await aesKey(pw,s,KDF_ITER);
+ var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:b64Buf(iv)},key,new TextEncoder().encode(tok));
+ return {s:s,i:KDF_ITER,iv:iv,ct:bufB64(ct)};
+}
+async function openToken(pw,box){
+ var key=await aesKey(pw,box.s,box.i);
+ var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64Buf(box.iv)},key,b64Buf(box.ct));
+ return new TextDecoder().decode(pt);
+}
+function strongPw(pw){return pw.length>=10&&/[A-Za-z]/.test(pw)&&/[0-9]/.test(pw);}
 function b64encode(text){
  var bytes=new TextEncoder().encode(text),bin='';
  for(var i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
@@ -229,7 +278,7 @@ async function loadBoard(){
  board=normalize(await res.json());
 }
 async function saveBoard(message,mutate){
- if(!token())throw new Error('GitHubへ保存する鍵がこの端末に未設定です。管理側の設定ページで入れてください。');
+ if(!token())throw new Error(board&&board.settings.sharedToken?'この端末はまだ保存できません。ログアウトして、パスワードでログインし直してください。':'GitHubへ保存する鍵がこの端末に未設定です。管理側の設定ページで入れてください。');
  for(var attempt=0;attempt<3;attempt++){
   var remote=await readRemote(),latest=remote.data;
   mutate(latest);
@@ -478,10 +527,10 @@ function renderDetail(){
    var pw=$('completePw').value;
    if(!pw){$('completeMsg').textContent='完了パスワードを入れてください。';return;}
    guarded($('completeOkBtn'),async function(){
-    var hash=await sha256(pw);
-    if(!completeHashOk(board.settings,hash)){$('completeMsg').textContent='完了パスワードが違います。';return;}
+    if(!(await checkComplete(board.settings,pw))){$('completeMsg').textContent='完了パスワードが違います。';return;}
+    var stamp=completeStamp(board.settings);
     await saveBoard('掃除完了: '+m.code+'（'+me.name+'）',function(latest){
-     if(!completeHashOk(latest.settings,hash))throw new Error('完了パスワードが変わっています。更新してからやり直してください。');
+     if(completeStamp(latest.settings)!==stamp)throw new Error('完了パスワードが変わっています。更新してからやり直してください。');
      var mm=findMachine(latest,m.code);if(!mm)throw new Error('この機械はもうありません。');
      mm.status='done';mm.completedAt=today();mm.completedBy=me.id;mm.completedByName=me.name;mm.note='完了（'+me.name+'）';
     });
@@ -513,11 +562,11 @@ function renderDetail(){
    var pw=$('delPw').value;
    if(!pw){$('delMsg').textContent='管理側パスワードを入れてください。';return;}
    guarded($('delOkBtn'),async function(){
-    var hash=await sha256(pw);
-    if(hash!==board.settings.adminPasswordHash){$('delMsg').textContent='管理側パスワードが違います。';return;}
+    if(!(await checkPw(board.settings,'admin',pw))){$('delMsg').textContent='管理側パスワードが違います。';return;}
+    var stamp=pwStamp(board.settings,'admin');
     if(!confirm(m.code+' '+m.model+' を工程表から消しますか？元に戻せません。'))return;
     await saveBoard('機械を削除: '+m.code+'（'+me.name+'）',function(latest){
-     if(hash!==latest.settings.adminPasswordHash)throw new Error('管理側パスワードが変わっています。更新してからやり直してください。');
+     if(pwStamp(latest.settings,'admin')!==stamp)throw new Error('管理側パスワードが変わっています。更新してからやり直してください。');
      latest.machines=latest.machines.filter(function(x){return x.code!==m.code;});
      latest.records=latest.records.filter(function(r){return r.code!==m.code;});
     });detail=null;render();
@@ -539,9 +588,6 @@ function renderDetail(){
  });
 }
 /* 完了パスワード：設定があればそれ、なければ管理側パスワード */
-function completeHashOk(settings,hash){
- return settings.completePasswordHash?hash===settings.completePasswordHash:hash===settings.adminPasswordHash;
-}
 function sumHoursOf(list){return Math.round(list.reduce(function(s,r){return s+Number(r.hours||0);},0)*10)/10;}
 function editNumber(btn,code,field,label){
  var m=findMachine(board,code);if(!m)return;
@@ -565,6 +611,10 @@ function render(){
  var isAdmin=me.role==='admin';
  $('whoLabel').textContent=me.name+(isAdmin?'（管理側）':'');
  $('noTokenWarn').className=token()?'warn hidden':'warn';
+ $('noTokenWarn').innerHTML=board.settings.sharedToken
+  ?'この端末はまだ<b>閲覧のみ</b>です。<button type="button" class="sm" id="reloginBtn" style="margin-left:6px">ログインし直す</button>と保存できるようになります。'
+  :'この端末は<b>閲覧のみ</b>です（保存の鍵が未設定）。登録・修正は保存されません。';
+ if($('reloginBtn'))$('reloginBtn').onclick=function(){var id=me.id;logout('パスワードを入れてログインしてください。');$('loginId').value=id;$('loginPw').focus();};
  $('kindToggle').style.display=isAdmin?'flex':'none';
  $('kindMachine').className=kind==='Machine'?'on':'';
  $('kindTool').className=kind==='Tool'?'on':'';
@@ -725,6 +775,7 @@ function renderSettings(){
  }).join('')||'<div class="rec">掃除中はありません。</div>';
  $('stdTable').innerHTML=STD_TABLE.map(function(r){return '<div class="rec"><span><b>'+esc(r[0])+'</b></span><span>'+esc(r[1])+'</span></div>';}).join('');
  $('completePwState').textContent='完了パスワード：'+(board.settings.completePasswordHash?'設定済み（掃除班も管理側もこれで完了にします）':'未設定（今は管理側パスワードで完了にできます）');
+ $('sharedState').textContent='今：'+(board.settings.sharedToken?'有効（ログインすればどの端末でも保存できます）':'無効（端末ごとに鍵が必要）');
  $('tokenState').textContent='この端末：'+(token()?'設定済み':'未設定');
  document.querySelectorAll('[data-person]').forEach(function(b){b.onclick=function(){
   var id=b.getAttribute('data-person');
@@ -781,14 +832,14 @@ function showMachine(){
 /* ログインを端末に覚える（パスワードが変わったら覚えたログインは無効） */
 function rememberLogin(person){
  localStorage.setItem('ps_user_id',person.id);
- localStorage.setItem('ps_login_key',person.role==='admin'?board.settings.adminPasswordHash:board.settings.commonPasswordHash);
+ localStorage.setItem('ps_login_key',pwStamp(board.settings,person.role==='admin'?'admin':'common'));
 }
 function rememberedUser(){
  var id=localStorage.getItem('ps_user_id'),key=localStorage.getItem('ps_login_key');
  if(!id)return null;
  var p=board.people.filter(function(x){return x.id===id&&x.active;})[0];
  if(!p)return null;
- var expected=p.role==='admin'?board.settings.adminPasswordHash:board.settings.commonPasswordHash;
+ var expected=pwStamp(board.settings,p.role==='admin'?'admin':'common');
  if(!key){localStorage.setItem('ps_login_key',expected);return p;}/* 旧版で覚えたログインを引き継ぐ */
  return key===expected?p:null;
 }
@@ -810,9 +861,12 @@ async function doLogin(){
   if(!board)await loadBoard();
   var id=$('loginId').value.trim().toLowerCase();
   var person=board.people.filter(function(p){return p.id===id&&p.active;})[0];
-  var hash=await sha256($('loginPw').value);
-  var expected=person?(person.role==='admin'?board.settings.adminPasswordHash:board.settings.commonPasswordHash):null;
-  if(!person||hash!==expected){$('loginMsg').textContent='IDかパスワードが違います。';return;}
+  var pw=$('loginPw').value,which=person&&person.role==='admin'?'admin':'common';
+  $('loginMsg').textContent='確認しています…';
+  if(!person||!(await checkPw(board.settings,which,pw))){$('loginMsg').textContent='IDかパスワードが違います。';return;}
+  /* 全端末用の鍵があれば、この端末で使えるようにする */
+  var box=board.settings.sharedToken&&board.settings.sharedToken[which];
+  if(box&&!token()){try{localStorage.setItem('ps_github_token',await openToken(pw,box));if(board)await loadBoard();}catch(e){}}
   me=person;tab='board';detail=null;logPerson='';logLimit=50;rememberLogin(person);$('loginPw').value='';$('loginMsg').textContent='';render();
  }catch(e){$('loginMsg').textContent=e.message;}
 }
@@ -1010,19 +1064,52 @@ $('addPersonBtn').onclick=function(){
 function changePassword(btn,which,inputId){
  var pw=$(inputId).value;
  if(pw.length<4){$('pwMsg').textContent='4文字以上にしてください。';return;}
+ var shared=board.settings.sharedToken&&which!=='complete';
+ if(shared&&!strongPw(pw)){$('pwMsg').textContent='全端末で保存を使っている間は、10文字以上で英字と数字をまぜてください。';return;}
  if(which==='complete'){if(!confirm('完了パスワードを変えますか？'))return;}
  else if(!confirm((which==='common'?'掃除班の共通':'管理側の')+'パスワードを変えますか？覚えているログインは、次に開いた時にログインし直しになります。'))return;
  guarded(btn,async function(){
-  var hash=await sha256(pw);
+  var hash=which==='complete'?await sha256(pw):null;
+  var obj=which==='complete'?null:await makePw(pw);
+  var box=shared?await sealToken(pw,token()):null;
   await saveBoard('パスワードを変更',function(latest){
-   if(which==='common')latest.settings.commonPasswordHash=hash;
-   else if(which==='complete')latest.settings.completePasswordHash=hash;
-   else latest.settings.adminPasswordHash=hash;
+   if(which==='complete')latest.settings.completePasswordHash=hash;
+   else{
+    setPw(latest.settings,which,obj);
+    if(latest.settings.sharedToken){if(box)latest.settings.sharedToken[which]=box;else delete latest.settings.sharedToken[which];}
+   }
   });
   if(which==='admin'&&me.role==='admin')rememberLogin(me);
   $(inputId).value='';$('pwMsg').textContent='変更しました。';render();
  });
 }
+$('sharedOnBtn').onclick=function(){
+ var btn=this,cpw=$('sharedCommonPw').value,apw=$('sharedAdminPw').value;
+ if(!token()){$('sharedMsg').textContent='先にこの端末に鍵を入れて「確認」してください。';return;}
+ if(!strongPw(cpw)||!strongPw(apw)){$('sharedMsg').textContent='どちらも10文字以上で、英字と数字をまぜてください。';return;}
+ if(cpw===apw){$('sharedMsg').textContent='掃除班と管理側は別のパスワードにしてください。';return;}
+ if(!confirm('有効にしますか？掃除班・管理側のパスワードがこの2つに変わり、みんな新しいパスワードでログインし直しになります。'))return;
+ $('sharedMsg').textContent='暗号化しています…';
+ guarded(btn,async function(){
+  var tok=token();
+  var cObj=await makePw(cpw),aObj=await makePw(apw),cBox=await sealToken(cpw,tok),aBox=await sealToken(apw,tok);
+  await saveBoard('全端末で保存を有効にする',function(latest){
+   setPw(latest.settings,'common',cObj);setPw(latest.settings,'admin',aObj);
+   latest.settings.sharedToken={common:cBox,admin:aBox};
+  });
+  if(me.role==='admin')rememberLogin(me);
+  $('sharedCommonPw').value='';$('sharedAdminPw').value='';
+  $('sharedMsg').textContent='有効にしました。新しいパスワードを掃除班に伝えてください。';render();
+ });
+};
+$('sharedOffBtn').onclick=function(){
+ if(!board.settings.sharedToken){$('sharedMsg').textContent='今は無効です。';return;}
+ if(!confirm('やめますか？鍵を入れていない端末は保存できなくなります（パスワードはそのまま）。'))return;
+ var btn=this;guarded(btn,async function(){
+  await saveBoard('全端末で保存をやめる',function(latest){delete latest.settings.sharedToken;});
+  $('sharedMsg').textContent='やめました。';render();
+ });
+};
 $('changeCommonBtn').onclick=function(){changePassword(this,'common','newCommonPw');};
 $('changeAdminBtn').onclick=function(){changePassword(this,'admin','newAdminPw');};
 $('changeCompleteBtn').onclick=function(){changePassword(this,'complete','newCompletePw');};
