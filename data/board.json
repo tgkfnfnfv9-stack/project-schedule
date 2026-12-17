@@ -170,12 +170,6 @@
       "name": "管理者",
       "role": "admin",
       "active": true
-    },
-    {
-      "id": "sato",
-      "name": "佐藤",
-      "role": "worker",
-      "active": true
     }
   ],
   "records": [
