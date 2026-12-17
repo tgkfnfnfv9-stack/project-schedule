@@ -240,6 +240,14 @@
       "hours": 8,
       "when": "2026-12-17 16:35",
       "code": "P008974"
+    },
+    {
+      "id": "mxr91dtd1jz9r",
+      "personId": "basnet",
+      "personName": "バスネット",
+      "hours": 8,
+      "when": "2026-12-17 16:39",
+      "code": "P008974"
     }
   ],
   "settings": {
