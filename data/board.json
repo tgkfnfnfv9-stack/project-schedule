@@ -47,11 +47,12 @@
       "name": "横型マシニングセンター",
       "maker": "OKK",
       "model": "HP400",
-      "stdHours": 95,
-      "stdBasis": "横型マシニング 55+0.06×X（X630）",
+      "stdHours": 360,
+      "stdBasis": "手で設定・鈴木",
       "status": "doing",
       "baseHours": 19.5,
-      "note": "新規"
+      "note": "新規",
+      "stdOverride": true
     },
     {
       "code": "P009212",
