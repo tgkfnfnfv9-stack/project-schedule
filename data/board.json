@@ -1,18 +1,6 @@
 {
   "machines": [
     {
-      "baseHours": 51,
-      "code": "P009430",
-      "maker": "ファナック",
-      "model": "α-T14iEL",
-      "name": "ドリリングセンター",
-      "note": "未完",
-      "status": "doing",
-      "stdHours": 70,
-      "stdBasis": "ドリリング/セル 25+0.06×X",
-      "type": "Machine"
-    },
-    {
       "baseHours": 44,
       "code": "P008933",
       "maker": "牧野フライス",
