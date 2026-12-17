@@ -215,6 +215,12 @@
       "name": "鈴木",
       "role": "admin",
       "active": true
+    },
+    {
+      "id": "mi",
+      "name": "mi",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
