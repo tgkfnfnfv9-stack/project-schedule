@@ -275,13 +275,16 @@ function numAfter(spec,keys){
  return 0;
 }
 
+/* 工具班が管理する小型機・測定器（分類と目安の両方で使う） */
+var SMALL_RE=/ボール盤|タッピング盤|工具研削盤|ペンチレース|溶接機|グラインダー|面取り機|小型切断機|カシメ機|ねじ切り機|レーザーマーカー|ポジショナー|複合フライス|卓上/;
+var MEASURE_RE=/投影機|画像測定|真円度|顕微鏡|三次元測定|形状測定|ツールプリセッタ|硬度計|測定機|測定器/;
 function kindOf(x){
  var code=((x&&x.code)||'').toUpperCase();
  if(code.charAt(0)==='H'||code.charAt(0)==='P')return 'Machine';
  if(code.charAt(0)==='A'||code.charAt(0)==='C')return 'Tool';
  var name=((x&&x.name)||'').replace(/\s/g,'');
- if(/投影機|画像測定|真円度|顕微鏡|三次元測定|形状測定|ツールプリセッタ|硬度計|測定機|測定器/.test(name))return 'Tool';
- if(/ボール盤|タッピング盤|工具研削盤|ペンチレース|溶接機|グラインダー|面取り機|小型切断機|カシメ機|ねじ切り機|レーザーマーカー|ポジショナー|複合フライス|卓上/.test(name))return 'Tool';
+ if(MEASURE_RE.test(name))return 'Tool';
+ if(SMALL_RE.test(name))return 'Tool';
  if(x&&x.type==='Tool')return 'Tool';
  return 'Machine';
 }
@@ -296,15 +299,14 @@ function estimateStd(info){
  var swing=numAfter(spec,['テーブル上の振り','振り','最大加工径','チャックサイズ']);
  var center=numAfter(spec,['心間','最大加工長']);
  var ton=numAfter(spec,['加圧能力','プレス能力','能力']);
- if(info.type==='Tool'&&!/フライス|旋盤|ボール盤|研削|グラインダー|溶接|面取り|タッピング/.test(name))
+ if(/コンプレッサー/.test(name))return {hours:20,basis:'コンプレッサー（標準20）'};
+ if(SMALL_RE.test(name))return {hours:12,basis:'小型機（標準12）'};
+ if(/投影機|画像測定|真円度|顕微鏡|三次元測定|形状測定|ツールプリセッタ|硬度計/.test(name)||(info.type!=='Tool'&&MEASURE_RE.test(name)))
+  return {hours:16,basis:'測定機器（標準16）'};
+ if(info.type==='Tool'&&!/フライス|旋盤|研削/.test(name))
   return {hours:4,basis:'工具（標準4）'};
  function formula(base,coef,v,def,min,max){if(!v)return def;var h=Math.round((base+coef*v)/5)*5;return Math.max(min,Math.min(max,h));}
- function tier(v,steps,def){
-  if(!v)return def;
-  for(var i=0;i<steps.length;i++){if(v<steps[i][0])return steps[i][1];}
-  return steps[steps.length-1][2];
- }
- if(/横型マシニング|横型マシニングセンター/.test(name))
+ if(/横[型形]マシニング/.test(name))
   return {hours:formula(55,0.06,strokeX,115,70,200),basis:'横型マシニング 55+0.06×X'+(strokeX?'（X'+strokeX+'）':'')};
  if(/マシニングセンター|マシニングセンタ/.test(name))
   return {hours:formula(40,0.05,strokeX,90,50,180),basis:'マシニング 40+0.05×X'+(strokeX?'（X'+strokeX+'）':'')};
@@ -655,7 +657,7 @@ function renderLog(){
     if(newDate&&me.role==='admin')r.when=newDate+String(r.when||'').slice(10);
     var m=findMachine(latest,newCode);
     if(!m)latest.machines.unshift(newMachine(newCode,info));
-    else{fillPending(m,info);if(m.status==='done'&&newCode!==orig.code){m.status='doing';m.note='再掃除';m.completedAt='';}}
+    else{fillPending(m,info);if(m.status==='done'&&newCode!==orig.code){m.status='doing';m.note='再掃除';m.completedAt='';m.completedBy='';m.completedByName='';}}
    });render();alert('直しました。');
   });
  };});
@@ -890,7 +892,7 @@ $('addBtn').onclick=function(){
     wasNew=false;
     if(!m){m=newMachine(code,kkmtInfo);latest.machines.unshift(m);wasNew=true;}
     else fillPending(m,kkmtInfo);
-    if(m.status==='done'){m.status='doing';m.note='再掃除';m.completedAt='';}
+    if(m.status==='done'){m.status='doing';m.note='再掃除';m.completedAt='';m.completedBy='';m.completedByName='';}
     latest.records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),when:nowStamp(),personId:me.id,personName:me.name,code:code,hours:hrs});
    });
   }catch(e){$('msg').textContent=e.message;return;}
