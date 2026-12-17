@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P008000",
+      "type": "Machine",
+      "name": "立型マシニングセンター",
+      "maker": "オークマ",
+      "model": "MILLAC-561V",
+      "stdHours": 95,
+      "stdBasis": "マシニング 40+0.05×X（X1050）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "baseHours": 67,
       "code": "P009274",
       "maker": "ヤマザキマザック",
@@ -171,7 +183,16 @@
       "active": true
     }
   ],
-  "records": [],
+  "records": [
+    {
+      "id": "mxr03hynnmaq2",
+      "when": "2026-12-17 12:29",
+      "personId": "kanri",
+      "personName": "管理者",
+      "code": "P008000",
+      "hours": 8
+    }
+  ],
   "settings": {
     "adminPasswordHash": "c23c1e1ac83277c53b9efbff65b20ff64922d6b052f1b985e9e25ef0d9fd98df",
     "commonPasswordHash": "136a373c4f697651911dc701e661413ce27660fac65ea271ed3cd7afbd5f727f"
