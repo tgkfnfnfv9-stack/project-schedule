@@ -114,19 +114,6 @@
       "stdBasis": "ドリリング/セル 25+0.06×X（X300）",
       "type": "Machine",
       "completedAt": "2026-11-06"
-    },
-    {
-      "baseHours": 37.5,
-      "code": "P009104",
-      "maker": "岡本工作",
-      "model": "OGM-250EXB",
-      "name": "NC円筒研削盤",
-      "note": "完了 12/9",
-      "status": "done",
-      "stdHours": 55,
-      "stdBasis": "研削/研磨 30+0.05×大きさ（心間500）",
-      "type": "Machine",
-      "completedAt": "2026-12-09"
     }
   ],
   "people": [
