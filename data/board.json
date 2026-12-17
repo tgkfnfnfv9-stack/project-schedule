@@ -1,18 +1,6 @@
 {
   "machines": [
     {
-      "baseHours": 38.5,
-      "code": "P008885",
-      "maker": "ファナック",
-      "model": "α-T14iDLe",
-      "name": "ドリリングセンター",
-      "note": "未完",
-      "status": "doing",
-      "stdHours": 65,
-      "stdBasis": "ドリリング/セル 25+0.06×X（X700）",
-      "type": "Machine"
-    },
-    {
       "baseHours": 117,
       "code": "P009378",
       "maker": "森精機",
