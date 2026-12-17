@@ -133,7 +133,7 @@ button:disabled{opacity:.5}
 <h2>作業ログ</h2>
 <div class="msg" style="margin-bottom:10px">間違えたら、機械コードと時間を直して「直す」。いらない記録は「消す」。</div>
 <div class="hidden" id="logFilterRow" style="margin-bottom:10px"><div class="row" style="margin-top:0"><select id="logGroup"></select><select id="logPerson" style="flex:2"></select></div>
-<div class="row"><select id="logDate"><option value="">全部の日</option><option value="today">今日</option><option value="yesterday">昨日</option><option value="week">この7日</option><option value="month">今月</option><option value="lastmonth">先月</option><option value="day">日を選ぶ</option></select><input id="logDay" type="date" class="hidden" style="flex:1"></div></div>
+<div class="row"><button id="dayPrev" type="button" style="flex:0 0 54px;padding:14px 0">◀</button><input id="logDay" type="date" style="flex:1;text-align:center"><button id="dayNext" type="button" style="flex:0 0 54px;padding:14px 0">▶</button></div></div>
 <div id="logFilterHome"></div>
 <div id="myRecords"></div>
 <div class="row hidden" id="logMoreRow"><button id="logMoreBtn" type="button" style="flex:1">もっと見る</button></div>
@@ -211,7 +211,7 @@ button:disabled{opacity:.5}
 <script>
 var OWNER='tgkfnfnfv9-stack',REPO='project-schedule',BRANCH='main',PATH='data/board.json';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO;
-var board=null,me=null,tab='board',detail=null,kind='Machine',kindQuery='',logPerson='',logGroup='',logDate='',logDay='',logLimit=50;
+var board=null,me=null,tab='board',detail=null,kind='Machine',kindQuery='',logPerson='',logGroup='',logDay='',logLimit=50;
 /* 場所はコードの頭文字で決まる：P=プラザ、H=本庄、それ以外=工具（その他の作業はコードなし） */
 var GROUPS=['本庄','プラザ','工具'];
 function codeGroup(code){var c=String(code||'').charAt(0).toUpperCase();if(!c)return '';return c==='P'?'プラザ':(c==='H'?'本庄':'工具');}
@@ -225,16 +225,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function token(){return localStorage.getItem('ps_github_token')||'';}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 /* 作業ログの日付の絞り込み：[から, まで]（YYYY-MM-DD、両端を含む） */
-function dateRange(){
- var d=new Date(),t=ymd(d);
- if(logDate==='today')return [t,t];
- if(logDate==='yesterday'){d.setDate(d.getDate()-1);var y=ymd(d);return [y,y];}
- if(logDate==='week'){d.setDate(d.getDate()-6);return [ymd(d),t];}
- if(logDate==='month')return [t.slice(0,8)+'01',t];
- if(logDate==='lastmonth'){var a=new Date(d.getFullYear(),d.getMonth()-1,1),z=new Date(d.getFullYear(),d.getMonth(),0);return [ymd(a),ymd(z)];}
- if(logDate==='day'&&logDay)return [logDay,logDay];
- return null;
-}
+function dateRange(){var d=logDay||today();return [d,d];}
+/* 日付：選んでいなければ毎日その日の日付 */
+function shiftDay(n){var d=new Date((logDay||today())+'T00:00:00');d.setDate(d.getDate()+n);logDay=ymd(d);if(logDay===today())logDay='';logLimit=50;render();}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function nowStamp(){var d=new Date();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function hourOptions(sel,zero){
@@ -763,7 +756,7 @@ function findRecordIndex(list,rec){
 function fillFilters(isAdmin,slot){
  var row=$('logFilterRow');$(slot).appendChild(row);
  row.className=isAdmin?'':'hidden';
- $('logDate').value=logDate;$('logDay').className=logDate==='day'?'':'hidden';$('logDay').value=logDay;
+ $('logDay').value=logDay||today();
  if(!isAdmin)return;
  $('logGroup').innerHTML=groupOptions(logGroup,'全体');
  var inGroup={};board.records.forEach(function(r){if(!logGroup||recGroup(r)===logGroup)inGroup[r.personId]=true;});
@@ -811,7 +804,7 @@ function renderList(){
   var dt=new Date(d+'T00:00:00');
   return '<div class="box"><div class="rec" style="border:0;padding:0 0 4px"><b style="font-size:17px">'+esc(d.slice(5).replace('-','/'))+'（'+WD.charAt(dt.getDay())+'）</b>'
    +'<span><b>'+r1(dayTot)+'時間</b>'+(dayTm?'<span class="code" style="color:#f06400"> うちタイミー'+r1(dayTm)+'</span>':'')+'</span></div>'+body+'</div>';
- }).join('')||'<div class="box">この条件の記録はありません。</div>';
+ }).join('')||'<div class="box">この日の記録はありません。</div>';
 }
 function renderLog(){
  var isAdmin=me.role==='admin';
@@ -838,7 +831,7 @@ function renderLog(){
    +fields
    +'<div class="row"><button type="button" class="primary" data-myedit="'+i+'" style="flex:1">直す</button>'
    +'<button type="button" data-mydel="'+i+'" style="flex:1">消す</button></div></div>';
- }).join('')||'<div class="box">'+(isAdmin&&(logGroup||logPerson||range)?'この条件の記録はありません。':'まだ記録はありません。')+'</div>';
+ }).join('')||'<div class="box">'+(isAdmin?'この日の記録はありません。':'まだ記録はありません。')+'</div>';
  document.querySelectorAll('[data-myedit]').forEach(function(b){b.onclick=function(){
   var idx=Number(b.getAttribute('data-myedit'));
   var orig=board.records[idx];if(!orig)return;
@@ -1024,7 +1017,7 @@ async function doLogin(){
   /* 全端末用の鍵があれば、この端末で使えるようにする */
   var box=board.settings.sharedToken&&board.settings.sharedToken[which];
   if(box&&!token()){try{localStorage.setItem('ps_github_token',await openToken(pw,box));if(board)await loadBoard();}catch(e){}}
-  me=person;tab='board';detail=null;logPerson='';logGroup='';logDate='';logDay='';logLimit=50;rememberLogin(person);$('loginPw').value='';$('loginMsg').textContent='';render();
+  me=person;tab='board';detail=null;logPerson='';logGroup='';logDay='';logLimit=50;rememberLogin(person);$('loginPw').value='';$('loginMsg').textContent='';render();
  }catch(e){$('loginMsg').textContent=e.message;}
 }
 $('loginBtn').onclick=doLogin;
@@ -1039,8 +1032,9 @@ $('tabList').onclick=function(){tab='list';render();};
 $('kindMachine').onclick=function(){kind='Machine';render();};
 $('kindTool').onclick=function(){kind='Tool';render();};
 $('logPerson').addEventListener('change',function(){logPerson=$('logPerson').value;logLimit=50;render();});
-$('logDate').addEventListener('change',function(){logDate=$('logDate').value;if(logDate==='day'&&!logDay)logDay=today();logLimit=50;render();});
-$('logDay').addEventListener('change',function(){logDay=$('logDay').value;logLimit=50;render();});
+$('logDay').addEventListener('change',function(){logDay=$('logDay').value;if(logDay===today())logDay='';logLimit=50;render();});
+$('dayPrev').onclick=function(){shiftDay(-1);};
+$('dayNext').onclick=function(){shiftDay(1);};
 $('logGroup').addEventListener('change',function(){logGroup=$('logGroup').value;logPerson='';logLimit=50;render();});
 $('logMoreBtn').onclick=function(){logLimit+=50;render();};
 $('hrs').innerHTML=hourOptions(8);
