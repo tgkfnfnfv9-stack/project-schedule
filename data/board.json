@@ -245,6 +245,12 @@
       "name": "坂田",
       "role": "worker",
       "active": true
+    },
+    {
+      "id": "raimu",
+      "name": "来夢",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
