@@ -5,42 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>掃除工程表</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#111;color:#111}
-.wrap{max-width:760px;margin:0 auto;padding:0 14px 28px}
-h1{font-size:24px;margin:0 -14px 16px;padding:18px 16px;background:#000;color:#fff;letter-spacing:.08em;border-bottom:5px solid #ff7a00}
-h1::after{content:" CLEANING BOARD";font-size:11px;color:#ff7a00;letter-spacing:.25em;vertical-align:middle}
-h2{font-size:16px;margin:20px 0 9px;color:#fff;letter-spacing:.06em}h2::before{content:"■ ";color:#ff7a00}
-.panel{background:#fff;border:0;border-top:6px solid #ff7a00;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.box{background:#fff;border:0;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#f7f7f8;color:#111}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 32px}
+h1{font-size:27px;margin:0 0 16px;letter-spacing:.02em;font-weight:900}
+h1::before{content:"小林機械 / 現場ツール";display:block;font-size:13px;color:#f06400;letter-spacing:.08em;margin-bottom:5px}
+h2{font-size:17px;margin:20px 0 9px;font-weight:900}h2::before{content:"■ ";color:#f06400}
+.panel{background:#fff;border:1px solid #e6e6e8;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.box{background:#fff;border:1px solid #e6e6e8;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-input,select{flex:1;min-width:100px;padding:14px;border:2px solid #111;border-radius:11px;font-size:16px;background:#fff;color:#111}
-input:focus,select:focus{outline:3px solid #ffb066;border-color:#ff7a00}
-button{padding:13px 15px;border:2px solid #111;border-radius:11px;background:#fff;color:#111;font-size:15px;font-weight:700;cursor:pointer}
+input,select{flex:1;min-width:100px;padding:15px;border:1.5px solid #dddde1;border-radius:14px;font-size:16px;background:#fff;color:#111}
+input:focus,select:focus{outline:3px solid #ffd9bd;border-color:#f06400}
+button{padding:14px 16px;border:1.5px solid #dddde1;border-radius:14px;background:#fff;color:#111;font-size:15px;font-weight:800;cursor:pointer}
 button:active{transform:translateY(1px)}
-button.primary{background:#ff7a00;color:#000;border-color:#ff7a00;font-weight:800}
+button.primary{background:#f06400;color:#fff;border-color:#f06400;font-weight:900;box-shadow:0 8px 18px rgba(240,100,0,.28)}
 button.big{width:100%;padding:17px;font-size:17px}
-.tabs{display:flex;gap:0;margin-bottom:14px;background:#000;border:2px solid #ff7a00;border-radius:12px;overflow:hidden}
-.tabs button{flex:1;border:0;border-radius:0;background:#000;color:#fff;padding:14px 6px}
-.tabs button.on{background:#ff7a00;color:#000}
-.card{background:#fff;border:0;border-left:8px solid #ff7a00;border-radius:14px;padding:13px;margin-bottom:9px;cursor:pointer;text-align:left;width:100%;box-shadow:0 5px 16px rgba(0,0,0,.4)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:#111;border-radius:15px;padding:5px}
+.tabs button{flex:1;border:0;border-radius:11px;background:transparent;color:#fff;padding:13px 6px}
+.tabs button.on{background:#f06400;color:#fff}
+.card{background:#fff;border:1px solid #e6e6e8;border-left:7px solid #f06400;border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer;text-align:left;width:100%;box-shadow:0 6px 18px rgba(0,0,0,.05)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.model{font-weight:800;font-size:18px}.code{font-size:12px;color:#666;letter-spacing:.05em}
-.pct{font-weight:900;font-size:27px;white-space:nowrap;color:#ff7a00}
-.bigPct{font-size:40px;font-weight:900;color:#ff7a00}
-.bar{height:17px;background:#e9e9e9;border-radius:999px;overflow:hidden;margin-top:9px}
-.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#ff7a00,#ffb066)}
-.fill.y{background:linear-gradient(90deg,#ff7a00,#ffd166)}
-.fill.r{background:linear-gradient(90deg,#000,#ff7a00)}
-.hours{font-size:13px;color:#555;margin-top:6px;font-weight:700}
-.doneRow{display:flex;justify-content:space-between;gap:8px;padding:12px 4px;border-bottom:1px solid #444;font-size:15px;cursor:pointer;width:100%;background:none;border-top:0;border-left:0;border-right:0;border-radius:0;text-align:left;color:#fff}
-.doneRow .code{color:#bbb}
-.msg{font-size:13px;color:#444;margin-top:9px;line-height:1.6}
-.rec{font-size:14px;padding:9px 0;border-bottom:1px solid #e3e3e3;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
-#records .rec,#manageList .card{color:#111}
-#records{background:#fff;border-radius:14px;padding:6px 14px}
-.hidden{display:none}.hoursBox{flex:0 0 112px}video{width:100%;border-radius:12px;background:#000;margin-top:10px}
-#whoLabel{color:#fff;font-size:17px}
-#detailPane h2{color:#fff}
+.model{font-weight:900;font-size:18px}.code{font-size:12px;color:#777;letter-spacing:.05em;margin-top:2px}
+.pct{font-weight:900;font-size:28px;white-space:nowrap;color:#f06400}
+.bigPct{font-size:42px;font-weight:900;color:#f06400}
+.bar{height:16px;background:#f0f0f1;border-radius:999px;overflow:hidden;margin-top:10px}
+.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f06400,#ff9a3d)}
+.fill.y{background:linear-gradient(90deg,#f06400,#ffb020)}
+.fill.r{background:linear-gradient(90deg,#111,#f06400)}
+.hours{font-size:13px;color:#666;margin-top:7px;font-weight:800}
+.doneRow{display:flex;justify-content:space-between;gap:8px;padding:13px 4px;border-bottom:1px solid #e6e6e8;font-size:15px;cursor:pointer;width:100%;background:none;border-top:0;border-left:0;border-right:0;border-radius:0;text-align:left;color:#111}
+.msg{font-size:13px;color:#555;margin-top:9px;line-height:1.6}
+.rec{font-size:14px;padding:10px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+#records{background:#fff;border:1px solid #e6e6e8;border-radius:18px;padding:6px 16px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.hidden{display:none}.hoursBox{flex:0 0 112px}video{width:100%;border-radius:14px;background:#000;margin-top:10px}
+#whoLabel{font-size:17px;font-weight:900}
 </style>
 </head>
 <body>
