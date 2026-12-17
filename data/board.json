@@ -205,11 +205,33 @@
     }
   ],
   "settings": {
-    "adminPasswordHash": "e663599946a2651f4c63fb4bf1e6efae12821c7568e702087ce753fa7c6aed4b",
-    "commonPasswordHash": "9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0",
     "otherTasks": [
       "片付け・整理"
-    ]
+    ],
+    "commonPw": {
+      "s": "TbQJH/hPFHhenzMJL+7pxg==",
+      "i": 310000,
+      "h": "z3HwM7irEWREEPLqe7mg2oCxYFe2EDnEohkaSDupMQ0="
+    },
+    "adminPw": {
+      "s": "sPF3IFEwTyIajC7y5aiyCA==",
+      "i": 310000,
+      "h": "pGrpviTOwPqZteSbMs1ipyekf4k9Zh1Yl+MVQcbk/G0="
+    },
+    "sharedToken": {
+      "common": {
+        "s": "zX8eYE/p7kWgs2+SptED1g==",
+        "i": 310000,
+        "iv": "vgEkkHFexdzX16TU",
+        "ct": "fO2QCVwWUHVkvXi7oNpEgHxaKvazlgC7hScobXP7qki+qIkJ/TrGoZz8s6zS/cYu/1fIu/4t2knATaWIzi+FxKmsqQDbJtYiXkHgEbk/KXecS9B+5GaWDGWy/+EssBaCMuBV+MkQxnOdADvnXw=="
+      },
+      "admin": {
+        "s": "50xTqUBt3cbBRzjXmhA49g==",
+        "i": 310000,
+        "iv": "agfK7WWKoIsNYNOO",
+        "ct": "HddTXEVuArqSgt9T7E/E1TkKnYNukgmEWq7Fi8kaO9ZJo09R9btjCYFHAuibZ/IblxsygAaCQG4WCEj8WNuWwSVTHaVmWiwE+FOoCVZ4zNDZ+ctaX0YFn7kO1RUiPpH6As7kqMCXQX5WgyaMaA=="
+      }
+    }
   },
   "version": 1
 }
