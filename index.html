@@ -90,7 +90,6 @@ button.big{width:100%;padding:17px;font-size:17px}
 <div class="row" id="kindSearchRow" style="margin-bottom:10px">
 <input id="kindSearch" placeholder="コード・型式で絞る">
 </div>
-<div id="kindSummary"></div>
 <h2>掃除中</h2><div id="doing"></div>
 <h2>完了</h2><div id="done"></div>
 </div>
@@ -374,18 +373,6 @@ function render(){
  };
  var doing=board.machines.filter(function(m){return m.status==='doing'&&visible(m);});
  var done=board.machines.filter(function(m){return m.status==='done'&&visible(m);});
- if(me.role==='admin'){
-  var allKind=board.machines.filter(function(m){return (m.type||'Machine')===kind;});
-  var doingKind=allKind.filter(function(m){return m.status==='doing';});
-  var doneKind=allKind.filter(function(m){return m.status==='done';});
-  var totalH=doingKind.reduce(function(a,m){return a+machineHours(m);},0);
-  var totalStd=doingKind.reduce(function(a,m){return a+Number(m.stdHours||0);},0);
-  var avg=totalStd?Math.round(totalH/totalStd*100):0;
-  $('kindSummary').innerHTML='<div class="box" style="border-left:7px solid #f06400">'
-   +'<div class="top"><b style="font-size:18px">'+(kind==='Machine'?'機械':'工具')+'</b><span class="pct">'+avg+'%</span></div>'
-   +'<div class="bar"><div class="fill" style="width:'+Math.min(100,avg)+'%"></div></div>'
-   +'<div class="hours">掃除中 '+doingKind.length+'件 ・ 完了 '+doneKind.length+'件 ・ '+Math.round(totalH*10)/10+' / 目安'+totalStd+'人時間</div></div>';
- }else{$('kindSummary').innerHTML='';}
  $('doing').innerHTML=doing.map(function(m){return card(m,false);}).join('')||'<div class="box">'+(me.role==='admin'?'掃除中の機械はありません。':'まだ自分の機械はありません。バーコードをスキャンして登録してください。')+'</div>';
  $('done').innerHTML=done.map(function(m){
   return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'"><span>'+esc(m.model)+' <span class="code">'+esc(m.code)+'</span></span><b>完了</b></button>';
