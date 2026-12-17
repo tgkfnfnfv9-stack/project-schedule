@@ -129,6 +129,9 @@ button:disabled{opacity:.5}
 <button id="changeCommonBtn" type="button">変更</button></div>
 <div class="row"><input id="newAdminPw" type="password" placeholder="管理側パスワード">
 <button id="changeAdminBtn" type="button">変更</button></div>
+<div class="row"><input id="newCompletePw" type="password" placeholder="完了パスワード">
+<button id="changeCompleteBtn" type="button">変更</button></div>
+<div class="msg" id="completePwState"></div>
 <div class="msg" id="pwMsg"></div>
 </div>
 <div class="box">
@@ -411,7 +414,7 @@ function renderDetail(){
  }).join('');
  var p=pct(m);
  var adminBtns=isAdmin?'<div class="adminBtns">'
-  +'<div class="row"><button id="toggleDoneBtn" type="button" class="primary">'+(m.status==='done'?'掃除中に戻す':'完了にする')+'</button></div>'
+  +(m.status==='done'?'<div class="row"><button id="reopenBtn" type="button">掃除中に戻す</button></div>':'')
   +'<div class="row"><button id="editStdBtn" type="button">目安を直す</button><button id="editBaseBtn" type="button">開始前実績を直す</button></div>'
   +(m.name==='機械名取得待ち'?'<div class="row"><button id="refillBtn" type="button">機械情報を取り直す</button></div>':'')
   +(recs.length?'':'<div class="row"><button id="delMachineBtn" type="button" class="danger">この機械を工程表から消す</button></div>')
@@ -424,19 +427,45 @@ function renderDetail(){
   +'<div class="bar"><div class="fill '+fillClass(p)+'" style="width:'+Math.min(100,p)+'%"></div></div>'
   +'<div class="hours">'+machineHours(m)+' / 目安'+esc(m.stdHours)+'人時間'+(m.stdBasis?'（'+esc(m.stdBasis)+'）':'')+'</div>'
   +'<div class="hours" style="color:#f06400;font-size:15px">'+esc(forecast(m))+'</div>'
+  +(m.status!=='done'?'<div class="row"><button id="completeBtn" type="button" class="primary" style="flex:1">完了にする</button></div>'
+   +'<div id="completeBox" class="hidden"><div class="row"><input id="completePw" type="password" placeholder="完了パスワード" autocomplete="off">'
+   +'<button id="completeOkBtn" type="button" class="primary">完了</button></div><div class="msg" id="completeMsg"></div></div>'
+   :(m.completedBy?'<div class="hours">完了した人 '+esc(nameOf(m.completedBy,m.completedByName))+'</div>':''))
   +adminBtns
   +'</div>'
   +'<div id="kkmtInfo"><div class="msg">機械情報を読み込んでいます…</div></div>'
   +'<h2>誰が何時間</h2>'+personRows
   +(recRows?'<h2>記録</h2>'+recRows:'');
  $('backBtn').onclick=function(){detail=null;render();};
+ if($('completeBtn')){
+  $('completeBtn').onclick=function(){$('completeBox').className='';$('completeBtn').parentNode.className='hidden';$('completePw').focus();};
+  var doComplete=function(){
+   var pw=$('completePw').value;
+   if(!pw){$('completeMsg').textContent='完了パスワードを入れてください。';return;}
+   guarded($('completeOkBtn'),async function(){
+    var hash=await sha256(pw);
+    if(!completeHashOk(board.settings,hash)){$('completeMsg').textContent='完了パスワードが違います。';return;}
+    await saveBoard('掃除完了: '+m.code+'（'+me.name+'）',function(latest){
+     if(!completeHashOk(latest.settings,hash))throw new Error('完了パスワードが変わっています。更新してからやり直してください。');
+     var mm=findMachine(latest,m.code);if(!mm)throw new Error('この機械はもうありません。');
+     mm.status='done';mm.completedAt=today();mm.completedBy=me.id;mm.completedByName=me.name;mm.note='完了（'+me.name+'）';
+    });
+    render();
+   });
+  };
+  $('completeOkBtn').onclick=doComplete;
+  $('completePw').addEventListener('keydown',function(e){if(e.key==='Enter')doComplete();});
+ }
  if(isAdmin){
-  $('toggleDoneBtn').onclick=function(){var btn=this;guarded(btn,async function(){
-   await saveBoard((m.status==='done'?'掃除中に戻す: ':'掃除完了: ')+m.code,function(latest){
-    var mm=findMachine(latest,m.code);if(!mm)throw new Error('この機械はもうありません。');
-    mm.status=(mm.status==='done'?'doing':'done');mm.note=(mm.status==='done'?'完了（管理側）':'再掃除');mm.completedAt=(mm.status==='done'?today():'');
-   });render();
-  });};
+  if($('reopenBtn'))$('reopenBtn').onclick=function(){
+   if(!confirm(m.code+' を掃除中に戻しますか？'))return;
+   var btn=this;guarded(btn,async function(){
+    await saveBoard('掃除中に戻す: '+m.code,function(latest){
+     var mm=findMachine(latest,m.code);if(!mm)throw new Error('この機械はもうありません。');
+     mm.status='doing';mm.note='再掃除';mm.completedAt='';mm.completedBy='';mm.completedByName='';
+    });render();
+   });
+  };
   $('editStdBtn').onclick=function(){editNumber(this,m.code,'stdHours','目安時間（人時間）');};
   $('editBaseBtn').onclick=function(){editNumber(this,m.code,'baseHours','記録開始前の実績（人時間）');};
   if($('refillBtn'))$('refillBtn').onclick=function(){var btn=this;guarded(btn,async function(){
@@ -465,6 +494,10 @@ function renderDetail(){
   var el=$('kkmtInfo');if(!el||detail!==m.code)return;
   el.innerHTML='<div class="specBox"><div class="msg">機械情報が取れませんでした。</div>'+linkButtons(m.code)+'</div>';
  });
+}
+/* 完了パスワード：設定があればそれ、なければ管理側パスワード */
+function completeHashOk(settings,hash){
+ return settings.completePasswordHash?hash===settings.completePasswordHash:hash===settings.adminPasswordHash;
 }
 function editNumber(btn,code,field,label){
  var m=findMachine(board,code);if(!m)return;
@@ -614,6 +647,7 @@ function renderSettings(){
   +'<span>目安 '+esc(m.stdHours)+'人時間 <button type="button" class="sm" data-std="'+esc(m.code)+'">直す</button></span></div>';
  }).join('')||'<div class="rec">掃除中はありません。</div>';
  $('stdTable').innerHTML=STD_TABLE.map(function(r){return '<div class="rec"><span><b>'+esc(r[0])+'</b></span><span>'+esc(r[1])+'</span></div>';}).join('');
+ $('completePwState').textContent='完了パスワード：'+(board.settings.completePasswordHash?'設定済み（掃除班も管理側もこれで完了にします）':'未設定（今は管理側パスワードで完了にできます）');
  $('tokenState').textContent='この端末：'+(token()?'設定済み':'未設定');
  document.querySelectorAll('[data-person]').forEach(function(b){b.onclick=function(){
   var id=b.getAttribute('data-person');
@@ -737,12 +771,14 @@ $('addBtn').onclick=function(){
  if(dayTotal+hrs>12&&!confirm('今日の合計が'+(dayTotal+hrs)+'時間になります。合っていますか？'))return;
  guarded(btn,async function(){
   $('msg').textContent='保存しています…';
+  var wasNew=false;
   var kkmtInfo=null;
   try{kkmtInfo=await fetchKkmt(code);}catch(e){}
   try{
    await saveBoard('掃除登録: '+code+' '+hrs+'時間（'+me.name+'）',function(latest){
     var m=findMachine(latest,code);
-    if(!m){m=newMachine(code,kkmtInfo);latest.machines.unshift(m);}
+    wasNew=false;
+    if(!m){m=newMachine(code,kkmtInfo);latest.machines.unshift(m);wasNew=true;}
     else fillPending(m,kkmtInfo);
     if(m.status==='done'){m.status='doing';m.note='再掃除';m.completedAt='';}
     latest.records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),when:nowStamp(),personId:me.id,personName:me.name,code:code,hours:hrs});
@@ -751,7 +787,7 @@ $('addBtn').onclick=function(){
   $('code').value='';lastLookup='';
   render();
   var m2=findMachine(board,code);
-  $('msg').textContent=m2.model+' に '+hrs+'時間 登録しました。今 '+pct(m2)+'% です。';
+  $('msg').textContent=(wasNew?'新しい機械として登録しました：':'追加しました：')+m2.model+'（'+code+'）に '+hrs+'時間。今 目安の'+pct(m2)+'% です。';
  });
 };
 $('scanBtn').onclick=async function(){
@@ -846,11 +882,14 @@ $('addPersonBtn').onclick=function(){
 function changePassword(btn,which,inputId){
  var pw=$(inputId).value;
  if(pw.length<4){$('pwMsg').textContent='4文字以上にしてください。';return;}
- if(!confirm((which==='common'?'掃除班の共通':'管理側の')+'パスワードを変えますか？覚えているログインは、次に開いた時にログインし直しになります。'))return;
+ if(which==='complete'){if(!confirm('完了パスワードを変えますか？'))return;}
+ else if(!confirm((which==='common'?'掃除班の共通':'管理側の')+'パスワードを変えますか？覚えているログインは、次に開いた時にログインし直しになります。'))return;
  guarded(btn,async function(){
   var hash=await sha256(pw);
   await saveBoard('パスワードを変更',function(latest){
-   if(which==='common')latest.settings.commonPasswordHash=hash;else latest.settings.adminPasswordHash=hash;
+   if(which==='common')latest.settings.commonPasswordHash=hash;
+   else if(which==='complete')latest.settings.completePasswordHash=hash;
+   else latest.settings.adminPasswordHash=hash;
   });
   if(which==='admin'&&me.role==='admin')rememberLogin(me);
   $(inputId).value='';$('pwMsg').textContent='変更しました。';render();
@@ -858,6 +897,7 @@ function changePassword(btn,which,inputId){
 }
 $('changeCommonBtn').onclick=function(){changePassword(this,'common','newCommonPw');};
 $('changeAdminBtn').onclick=function(){changePassword(this,'admin','newAdminPw');};
+$('changeCompleteBtn').onclick=function(){changePassword(this,'complete','newCompletePw');};
 $('csvBtn').onclick=function(){
  var rows=[['日時','登録者ID','登録者','在庫コード','機械名','メーカー','型式','時間']].concat(board.records.map(function(r){
   var m=findMachine(board,r.code)||{};
