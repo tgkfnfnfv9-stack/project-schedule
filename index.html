@@ -289,6 +289,20 @@ function machineHours(m){
  return Math.round(sum*10)/10;
 }
 function pct(m){return m.stdHours>0?Math.round(machineHours(m)/m.stdHours*100):0;}
+
+function forecast(m){
+ if(m.status==='done')return m.completedAt?('完了 '+m.completedAt):'完了';
+ var remain=Math.max(0,Number(m.stdHours||0)-machineHours(m));
+ var people={};
+ board.records.forEach(function(r){if(r.code===m.code)people[r.personId]=true;});
+ var n=Object.keys(people).length;
+ if(!n)return '残り'+Math.round(remain*10)/10+'人時間';
+ var days=Math.max(1,Math.ceil(remain/(n*8)));
+ var d=new Date();var added=0;
+ while(added<days){d.setDate(d.getDate()+1);if(d.getDay()!==0)added++;}
+ var md=(d.getMonth()+1)+'/'+d.getDate();
+ return '残り'+Math.round(remain*10)/10+'人時間 ・ '+n+'人で約'+days+'日 ・ 完了目安 '+md;
+}
 function card(m,manage){
  if(kindOf(m)==='Tool'){
   return '<button type="button" class="doneRow" data-detail="'+esc(m.code)+'" style="color:#111;border-bottom:1px solid #e6e6e8"><span><b>'+esc(m.model)+'</b> <span class="code">'+esc(m.code)+' '+(m.name||'')+'</span></span><b style="color:#f06400">'+pct(m)+'%</b></button>';
@@ -323,6 +337,7 @@ function renderDetail(){
   +'<div class="bigPct">'+pct(m)+'%</div></div>'
   +'<div class="bar"><div class="fill '+(pct(m)>=100?'r':(pct(m)>=85?'y':'g'))+'" style="width:'+Math.min(100,pct(m))+'%"></div></div>'
   +'<div class="hours">'+machineHours(m)+' / 目安'+m.stdHours+'人時間'+(m.stdBasis?'（'+esc(m.stdBasis)+'）':'')+'</div>'
+  +'<div class="hours" style="color:#f06400;font-size:15px">'+forecast(m)+'</div>'
   +(me.role==='admin'?'<div class="row"><button id="toggleDoneBtn" type="button" class="primary" style="flex:1">'+(m.status==='done'?'掃除中に戻す':'完了にする')+'</button></div>':'')
   +'</div>'
   +'<div id="kkmtInfo"><div class="msg">機械情報を読み込んでいます…</div></div>'
@@ -333,7 +348,7 @@ function renderDetail(){
  if(toggleBtn)toggleBtn.onclick=async function(){
   try{await saveBoard((m.status==='done'?'掃除中に戻す: ':'掃除完了: ')+m.code,function(latest){
    var mm=latest.machines.filter(function(x){return x.code===m.code;})[0];
-   if(mm){mm.status=(mm.status==='done'?'doing':'done');mm.note=(mm.status==='done'?'完了（管理側）':'再掃除');}
+   if(mm){mm.status=(mm.status==='done'?'doing':'done');mm.note=(mm.status==='done'?'完了（管理側）':'再掃除');mm.completedAt=(mm.status==='done'?new Date().toISOString().slice(0,10):'');}
   });render();}catch(e){alert(e.message);}
  };
  fetchKkmt(m.code).then(function(info){

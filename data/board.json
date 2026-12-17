@@ -82,7 +82,8 @@
       "status": "done",
       "stdHours": 115,
       "stdBasis": "横型マシニング 55+0.06×X",
-      "type": "Machine"
+      "type": "Machine",
+      "completedAt": "2026-12-12"
     },
     {
       "baseHours": 110,
@@ -94,7 +95,8 @@
       "status": "done",
       "stdHours": 90,
       "stdBasis": "マシニング 40+0.05×X（X1020）",
-      "type": "Machine"
+      "type": "Machine",
+      "completedAt": "2026-11-20"
     },
     {
       "baseHours": 78,
@@ -106,7 +108,8 @@
       "status": "done",
       "stdHours": 90,
       "stdBasis": "マシニング 40+0.05×X（X1020）",
-      "type": "Machine"
+      "type": "Machine",
+      "completedAt": "2026-12-12"
     },
     {
       "baseHours": 75,
@@ -118,7 +121,8 @@
       "status": "done",
       "stdHours": 75,
       "stdBasis": "NC旋盤 35+0.09×振り",
-      "type": "Machine"
+      "type": "Machine",
+      "completedAt": "2026-11-10"
     },
     {
       "baseHours": 87,
@@ -130,7 +134,8 @@
       "status": "done",
       "stdHours": 45,
       "stdBasis": "ドリリング/セル 25+0.06×X（X300）",
-      "type": "Machine"
+      "type": "Machine",
+      "completedAt": "2026-11-06"
     },
     {
       "baseHours": 37.5,
@@ -142,7 +147,8 @@
       "status": "done",
       "stdHours": 55,
       "stdBasis": "研削/研磨 30+0.05×大きさ（心間500）",
-      "type": "Machine"
+      "type": "Machine",
+      "completedAt": "2026-12-09"
     }
   ],
   "people": [
