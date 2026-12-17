@@ -48,6 +48,8 @@ button.big{width:100%;padding:17px;font-size:17px}
 .msg{font-size:13px;color:#555;margin-top:9px;line-height:1.6}
 .rec{font-size:14px;padding:10px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 #records{background:#fff;border:1px solid #e6e6e8;border-radius:18px;padding:6px 16px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.scanBox{position:relative;overflow:hidden;border-radius:14px;margin-top:10px;background:#000}.scanBox video{margin:0;display:block}
+.scanGuide{position:absolute;left:7%;right:7%;top:32%;bottom:32%;border:3px solid #f06400;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.28);pointer-events:none}
 .hidden{display:none}.hoursBox{flex:0 0 112px}video{width:100%;border-radius:14px;background:#000;margin-top:10px}
 #whoLabel{font-size:17px;font-weight:900}
 .machinePhoto{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin-bottom:12px;background:#eee}
@@ -207,7 +209,6 @@ button:disabled{opacity:.5}
 </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
 var OWNER='tgkfnfnfv9-stack',REPO='project-schedule',BRANCH='main',PATH='data/board.json';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO;
@@ -1130,57 +1131,117 @@ $('addBtn').onclick=function(){
   $('msg').textContent=(wasNew?'新しい機械として登録しました：':'追加しました：')+m2.model+'（'+code+'）に '+regText(hrs,t)+'。今 目安の'+pct(m2)+'% です。';
  });
 };
+/* バーコード読取：zxing-cpp（WASM）＋使える端末は標準のBarcodeDetector。同じ番号を2回読んでから決定 */
+var ZXW_URL='https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/iife/reader/index.js';
+var zxwLoading=null;
+function loadZxing(){
+ if(window.ZXingWASM)return Promise.resolve(window.ZXingWASM);
+ if(!zxwLoading)zxwLoading=new Promise(function(ok,ng){
+  var sc=document.createElement('script');sc.src=ZXW_URL;sc.async=true;
+  sc.onload=function(){window.ZXingWASM?ok(window.ZXingWASM):ng(new Error('load'));};
+  sc.onerror=function(){zxwLoading=null;ng(new Error('load'));};
+  document.head.appendChild(sc);
+ });
+ return zxwLoading;
+}
+var ZXW_OPTS={tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true,formats:['AllLinear','QRCode'],maxNumberOfSymbols:4};
+function pickCode(texts){
+ for(var i=0;i<texts.length;i++){var m=String(texts[i]||'').toUpperCase().match(/[A-Z][0-9]{6}/);if(m)return m[0];}
+ return '';
+}
+async function nativeDetector(){
+ if(!('BarcodeDetector' in window))return null;
+ try{var f=await BarcodeDetector.getSupportedFormats();var want=['code_128','code_39','code_93','codabar','itf','ean_13','qr_code'].filter(function(x){return f.indexOf(x)>=0;});
+  return want.length?new BarcodeDetector({formats:want}):null;}catch(e){return null;}
+}
+/* 白黒の分け方（binarizer）を変えると、ぼけ・光の反射・小さいバーコードでも読めることがある */
+var BINS=['LocalAverage','GlobalHistogram','FixedThreshold'];
+async function readImage(src,zx,det,bins){
+ var texts=[];
+ if(det){try{(await det.detect(src)).forEach(function(c){texts.push(c.rawValue);});}catch(e){}}
+ if(zx&&src.data){
+  bins=bins||[BINS[0]];
+  for(var i=0;i<bins.length&&!pickCode(texts);i++){
+   try{(await zx.readBarcodes(src,Object.assign({},ZXW_OPTS,{binarizer:bins[i]}))).forEach(function(r){if(r.isValid!==false)texts.push(r.text);});}catch(e){}
+  }
+ }
+ return pickCode(texts);
+}
+function scanFound(code){
+ $('code').value=code;lastLookup='';
+ if(navigator.vibrate)try{navigator.vibrate(80);}catch(e){}
+ showMachine();
+}
 $('scanBtn').onclick=async function(){
  var area=$('scanArea');
  if(area.innerHTML)return;
- area.innerHTML='<video id="scanVideo" playsinline muted></video>'
-  +'<div class="msg">バーコードを枠いっぱいに映してください。</div>'
-  +'<div class="row"><button id="stopScanBtn" type="button">カメラを止める</button></div>';
- var video=$('scanVideo');
- var reader=null,stopped=false;
+ area.innerHTML='<div class="scanBox"><video id="scanVideo" playsinline muted autoplay></video><div class="scanGuide"></div></div>'
+  +'<div class="msg" id="scanMsg">準備しています…</div>'
+  +'<div class="row"><button id="stopScanBtn" type="button">カメラを止める</button><button type="button" id="photoScanBtn" style="flex:1">写真で読む</button></div>'
+  +'<input id="photoScan" type="file" accept="image/*" capture="environment" class="hidden">';
+ var video=$('scanVideo'),stopped=false,stream=null,timer=null,started=Date.now();
+ var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+ var cand='',candAt=0,frame=0;
+ function say(t){if($('scanMsg'))$('scanMsg').textContent=t;}
  function stop(){
-  if(stopped)return;
-  stopped=true;
-  if(reader){try{reader.reset();}catch(e){}}
-  if(video.srcObject){try{video.srcObject.getTracks().forEach(function(t){t.stop();});}catch(e){}}
+  if(stopped)return;stopped=true;clearTimeout(timer);
+  if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}}
+  document.removeEventListener('visibilitychange',onHide);
   area.innerHTML='';
  }
+ function onHide(){if(document.hidden)stop();}
+ document.addEventListener('visibilitychange',onHide);
  $('stopScanBtn').onclick=stop;
- function found(raw){
+ var zx=null,det=await nativeDetector();
+ try{zx=await loadZxing();}catch(e){}
+ if(stopped)return;
+ /* 写真で読む（カメラで読めない時の予備） */
+ $('photoScanBtn').onclick=function(){$('photoScan').click();};
+ $('photoScan').onchange=async function(){
+  var f=this.files&&this.files[0];if(!f)return;say('写真を読んでいます…');
+  var code='';
+  try{var bmp=await createImageBitmap(f);var sc=Math.min(1,2400/Math.max(bmp.width,bmp.height));
+   canvas.width=Math.round(bmp.width*sc);canvas.height=Math.round(bmp.height*sc);ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+   code=await readImage(ctx.getImageData(0,0,canvas.width,canvas.height),zx,det,BINS);
+   if(!code&&det)code=await readImage(bmp,null,det);
+  }catch(e){}
   if(stopped)return;
-  var value=String(raw||'').trim().toUpperCase();
-  var match=value.match(/[A-Z][0-9]{6}/);
-  $('code').value=match?match[0]:value;
-  stop();
-  lastLookup='';
-  showMachine();
- }
+  if(code){stop();scanFound(code);}else say('写真から読めませんでした。近づいて、バーコード全体が入るように撮り直してください。');
+ };
+ if(!zx&&!det){say('読み取りの準備ができませんでした。電波を確認するか、コードを手入力してください。');return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('この端末はカメラ読取に未対応です。「写真で読む」か手入力してください。');return;}
  try{
-  if(window.ZXing&&ZXing.BrowserMultiFormatReader){
-   reader=new ZXing.BrowserMultiFormatReader();
-   await reader.decodeFromConstraints(
-    {video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}},
-    video,
-    function(result){if(result)found(result.getText());}
-   );
-  }else if('BarcodeDetector' in window){
-   var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-   video.srcObject=stream;await video.play();
-   var detector=new BarcodeDetector({formats:['code_128','code_39','qr_code','ean_13']});
-   while(!stopped){
-    var codes=await detector.detect(video);
-    if(codes.length){found(codes[0].rawValue);break;}
-    await new Promise(function(r){setTimeout(r,250);});
-   }
-  }else{
-   stop();
-   $('msg').textContent='この端末ではカメラ読取に未対応です。コードを手入力してください。';
-   $('code').focus();
-  }
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
  }catch(e){
-  stop();
-  $('msg').textContent='カメラが使えませんでした。許可を確認するか、コードを手入力してください。';
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});}catch(e2){say('カメラが使えませんでした。許可を確認するか、「写真で読む」か手入力してください。');return;}
  }
+ if(stopped){stream.getTracks().forEach(function(t){t.stop();});return;}
+ video.srcObject=stream;
+ try{var tr=stream.getVideoTracks()[0],caps=tr.getCapabilities?tr.getCapabilities():{};
+  if(caps.focusMode&&caps.focusMode.indexOf('continuous')>=0)await tr.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(e){}
+ try{await video.play();}catch(e){}
+ say('バーコードをオレンジの枠に合わせて、少し止めてください。');
+ async function tick(){
+  if(stopped)return;
+  var w=video.videoWidth,h=video.videoHeight;
+  if(w&&h){
+   frame++;
+   /* 全体（縮小）と中央（等倍・白黒の分け方を変えて）を順に読む：遠い・小さい・ぼけたバーコードにも強く */
+   var k=frame%4,sx=0,sy=0,sw=w,sh=h,sc=Math.min(1,1280/Math.max(w,h));
+   if(k!==1){sw=Math.round(w*0.86);sh=Math.round(h*0.5);sx=Math.round((w-sw)/2);sy=Math.round((h-sh)/2);sc=Math.min(1,1600/sw);}
+   canvas.width=Math.round(sw*sc);canvas.height=Math.round(sh*sc);
+   ctx.drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+   var code=await readImage(ctx.getImageData(0,0,canvas.width,canvas.height),zx,det,[BINS[k===1?0:(k===0?0:k-1)]]);
+   if(stopped)return;
+   if(code){
+    var now=Date.now();
+    if(code===cand&&now-candAt<4000){stop();scanFound(code);return;}
+    cand=code;candAt=now;say('番号を確認中… '+code+'（そのまま）');
+   }else if(Date.now()-started>10000&&!cand){say('読めない時は、少し離す・近づける・角度を変える。「写真で読む」や手入力もできます。');}
+  }
+  timer=setTimeout(tick,120);
+ }
+ tick();
 };
 function storeTypedToken(){
  var v=$('token').value.trim();if(!v)return false;
