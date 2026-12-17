@@ -212,6 +212,9 @@ function numAfter(spec,keys){
 }
 
 function kindOf(x){
+ var code=((x&&x.code)||'').toUpperCase();
+ if(code.charAt(0)==='H'||code.charAt(0)==='P')return 'Machine';
+ if(code.charAt(0)==='A'||code.charAt(0)==='C')return 'Tool';
  var name=((x&&x.name)||'').replace(/\s/g,'');
  if(/投影機|画像測定|真円度|顕微鏡|三次元測定|形状測定|ツールプリセッタ|硬度計|測定機|測定器/.test(name))return 'Tool';
  if(/ボール盤|タッピング盤|工具研削盤|ペンチレース|溶接機|グラインダー|面取り機|小型切断機|カシメ機|ねじ切り機|レーザーマーカー|ポジショナー|複合フライス|卓上/.test(name))return 'Tool';
@@ -437,7 +440,7 @@ function render(){
    if(!r||(me.role!=='admin'&&r.personId!==me.id))throw new Error('記録が変わっています。更新してから直してください。');
    r.code=newCode;r.hours=newHrs;
    var m=latest.machines.filter(function(x){return x.code===newCode;})[0];
-   if(!m){latest.machines.unshift({code:newCode,type:kindOf(info),name:info?info.name:'機械名取得待ち',maker:info?info.maker:'',model:info&&info.model?info.model:newCode,stdHours:estimateStd(info).hours,stdBasis:estimateStd(info).basis,status:'doing',baseHours:0,note:'新規'});}
+   if(!m){latest.machines.unshift({code:newCode,type:kindOf({code:newCode,name:info?info.name:'',type:info?info.type:''}),name:info?info.name:'機械名取得待ち',maker:info?info.maker:'',model:info&&info.model?info.model:newCode,stdHours:estimateStd(info).hours,stdBasis:estimateStd(info).basis,status:'doing',baseHours:0,note:'新規'});}
   });render();alert('直しました。');}catch(e){alert(e.message);}
  };});
  document.querySelectorAll('[data-mydel]').forEach(function(b){b.onclick=async function(){
@@ -506,7 +509,7 @@ $('addBtn').onclick=async function(){
  try{
   await saveBoard('掃除登録: '+code+' '+hrs+'時間（'+me.name+'）',function(latest){
    var m=latest.machines.filter(function(x){return x.code===code;})[0];
-   if(!m){m={code:code,type:kindOf(kkmtInfo),name:kkmtInfo?kkmtInfo.name:'機械名取得待ち',maker:kkmtInfo?kkmtInfo.maker:'',model:kkmtInfo&&kkmtInfo.model?kkmtInfo.model:code,stdHours:estimateStd(kkmtInfo).hours,stdBasis:estimateStd(kkmtInfo).basis,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
+   if(!m){m={code:code,type:kindOf({code:code,name:kkmtInfo?kkmtInfo.name:'',type:kkmtInfo?kkmtInfo.type:''}),name:kkmtInfo?kkmtInfo.name:'機械名取得待ち',maker:kkmtInfo?kkmtInfo.maker:'',model:kkmtInfo&&kkmtInfo.model?kkmtInfo.model:code,stdHours:estimateStd(kkmtInfo).hours,stdBasis:estimateStd(kkmtInfo).basis,status:'doing',baseHours:0,note:'新規'};latest.machines.unshift(m);}
    if(m.status==='done'){m.status='doing';m.note='再掃除';}
    latest.records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),when:when,personId:me.id,personName:me.name,code:code,hours:hrs});
   });
