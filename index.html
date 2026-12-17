@@ -133,6 +133,7 @@ button:disabled{opacity:.5}
 <div class="msg" style="margin-bottom:10px">間違えたら、機械コードと時間を直して「直す」。いらない記録は「消す」。</div>
 <div class="hidden" id="logFilterRow" style="margin-bottom:10px"><div class="row" style="margin-top:0"><select id="logGroup"></select><select id="logPerson" style="flex:2"></select></div>
 <div class="row"><select id="logDate"><option value="">全部の日</option><option value="today">今日</option><option value="yesterday">昨日</option><option value="week">この7日</option><option value="month">今月</option><option value="lastmonth">先月</option><option value="day">日を選ぶ</option></select><input id="logDay" type="date" class="hidden" style="flex:1"></div></div>
+<div id="logTotal" class="hidden"></div>
 <div id="myRecords"></div>
 <div class="row hidden" id="logMoreRow"><button id="logMoreBtn" type="button" style="flex:1">もっと見る</button></div>
 </div>
@@ -756,6 +757,13 @@ function renderLog(){
  var all=board.records.map(function(r,i){return {r:r,i:i};})
   .filter(function(x){if(!isAdmin)return mineRec(x.r);if(logGroup&&recGroup(x.r)!==logGroup)return false;if(range){var w=String(x.r.when||'').slice(0,10);if(w<range[0]||w>range[1])return false;}return !logPerson||x.r.personId===logPerson;}).reverse();
  var shown=all.slice(0,logLimit);
+ /* 絞り込んだ記録の合計（タイミーは別に出す） */
+ var tot=0,tmH=0,tmN=0;
+ all.forEach(function(x){var h=Number(x.r.hours||0);tot+=h;if(isTimee(x.r)){tmH+=h;tmN+=Number(x.r.count||1);}});
+ var r1=function(v){return Math.round(v*10)/10;};
+ $('logTotal').className=isAdmin&&all.length?'box':'hidden';
+ $('logTotal').innerHTML='<div class="rec" style="border:0;padding:0"><span>合計（'+all.length+'件）</span><b>'+r1(tot)+'時間</b></div>'
+  +'<div class="rec" style="border:0;padding:4px 0 0;color:#f06400"><span>うちタイミー（のべ'+tmN+'人）</span><b>'+r1(tmH)+'時間</b></div>';
  $('logMoreRow').className=all.length>logLimit?'row':'row hidden';
  $('myRecords').innerHTML=shown.map(function(x){
   var r=x.r,i=x.i;
