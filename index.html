@@ -267,10 +267,16 @@ async function fetchKkmt(code){
  return info;
 }
 
-function numAfter(spec,keys){
+/* 仕様の文字をそろえる（全角英数→半角、カンマ・mm表記などを除く） */
+function normSpec(s){
+ return String(s||'').replace(/[Ａ-Ｚａ-ｚ０-９．]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+  .replace(/[,，]/g,'').replace(/[（]/g,'(').replace(/[）]/g,')').replace(/[×✕*]/g,'x').replace(/ｘ/g,'x');
+}
+/* キーワードの後の最初の数字（記号・φ・括弧・「軸」等を少し飛ばす） */
+function numAfter(spec,keys,min,max){
  for(var i=0;i<keys.length;i++){
-  var m=spec.match(new RegExp(keys[i]+'\\s*[:：]?\\s*([0-9]+(?:\\.[0-9]+)?)'));
-  if(m)return parseFloat(m[1]);
+  var re=new RegExp(keys[i]+'[\\s:：=()φΦø⌀約軸方向]{0,6}([0-9]+(?:\\.[0-9]+)?)','g'),m;
+  while((m=re.exec(spec))){var v=parseFloat(m[1]);if((min==null||v>=min)&&(max==null||v<=max))return v;}
  }
  return 0;
 }
@@ -291,14 +297,14 @@ function kindOf(x){
 function estimateStd(info){
  if(!info)return {hours:60,basis:'情報なし（標準60）'};
  var name=(info.name||'').replace(/\s/g,'');
- var spec=(info.spec||'').replace(/,/g,'');
- var strokeX=numAfter(spec,['ストロークX','ｽﾄﾛｰｸX','ストローク\\s*X','Xストローク']);
- if(!strokeX){var sm=spec.match(/(?:ストローク|ｽﾄﾛｰｸ)\s*X?\s*([0-9]+)/);if(sm)strokeX=parseFloat(sm[1]);}
- var table=numAfter(spec,['テーブルサイズ','ﾃｰﾌﾞﾙｻｲｽﾞ','加工範囲']);
+ var spec=normSpec(info.spec);
+ var strokeX=numAfter(spec,['ストロークX','ｽﾄﾛｰｸX','ストローク\\s*X','X軸ストローク','Xストローク','X軸移動量','移動量\\s*X','X軸','左右'],100,8000);
+ if(!strokeX){var sm=spec.match(/(?:ストローク|ｽﾄﾛｰｸ|移動量)[^0-9\n]{0,15}?([0-9]{3,4})/);if(sm)strokeX=parseFloat(sm[1]);}
+ var table=numAfter(spec,['テーブルサイズ','ﾃｰﾌﾞﾙｻｲｽﾞ','テーブル作業面','テーブル寸法','テーブル大きさ','作業面の大きさ','加工範囲'],100,10000);
  if(!strokeX&&table)strokeX=Math.round(table*0.75);
- var swing=numAfter(spec,['テーブル上の振り','振り','最大加工径','チャックサイズ']);
- var center=numAfter(spec,['心間','最大加工長']);
- var ton=numAfter(spec,['加圧能力','プレス能力','能力']);
+ var swing=numAfter(spec,['テーブル上の振り','ベッド上の振り','振り','最大加工径','最大旋削径','チャックサイズ'],50,3000);
+ var center=numAfter(spec,['心間','センタ間','最大加工長','最大旋削長'],50,10000);
+ var ton=numAfter(spec,['加圧能力','プレス能力','能力'],1,3000);
  if(/コンプレッサー/.test(name))return {hours:20,basis:'コンプレッサー（標準20）'};
  if(SMALL_RE.test(name))return {hours:12,basis:'小型機（標準12）'};
  if(/投影機|画像測定|真円度|顕微鏡|三次元測定|形状測定|ツールプリセッタ|硬度計/.test(name)||(info.type!=='Tool'&&MEASURE_RE.test(name)))
@@ -307,31 +313,31 @@ function estimateStd(info){
   return {hours:4,basis:'工具（標準4）'};
  function formula(base,coef,v,def,min,max){if(!v)return def;var h=Math.round((base+coef*v)/5)*5;return Math.max(min,Math.min(max,h));}
  if(/横[型形]マシニング/.test(name))
-  return {hours:formula(55,0.06,strokeX,115,70,200),basis:'横型マシニング 55+0.06×X'+(strokeX?'（X'+strokeX+'）':'')};
+  return {hours:formula(55,0.06,strokeX,115,70,200),basis:'横型マシニング 55+0.06×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
  if(/マシニングセンター|マシニングセンタ/.test(name))
-  return {hours:formula(40,0.05,strokeX,90,50,180),basis:'マシニング 40+0.05×X'+(strokeX?'（X'+strokeX+'）':'')};
+  return {hours:formula(40,0.05,strokeX,90,50,180),basis:'マシニング 40+0.05×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
  if(/ドリリング|タッピングセンター|セルセンター|高速加工機/.test(name))
-  return {hours:formula(25,0.06,strokeX,70,35,110),basis:'ドリリング/セル 25+0.06×X'+(strokeX?'（X'+strokeX+'）':'')};
+  return {hours:formula(25,0.06,strokeX,70,35,110),basis:'ドリリング/セル 25+0.06×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
  if(/複合.*旋盤|NC旋盤|ＮＣ旋盤|自動盤/.test(name)){
   var h=formula(35,0.09,Math.max(swing,center/2),75,40,140);
-  return {hours:h,basis:'NC旋盤 35+0.09×振り'+(swing?'（振り'+swing+'）':'')+(center?'（心間'+center+'）':'')};
+  return {hours:h,basis:'NC旋盤 35+0.09×振り'+(swing?'（振り'+swing+'）':'')+(center?'（心間'+center+'）':'')+(!swing&&!center?'（大きさ不明→標準）':'')};
  }
- if(/ワイヤーカット/.test(name))return {hours:formula(30,0.06,strokeX,65,40,120),basis:'ワイヤーカット 30+0.06×X'+(strokeX?'（X'+strokeX+'）':'')};
- if(/放電/.test(name))return {hours:formula(25,0.07,strokeX,60,35,110),basis:'放電 25+0.07×X'+(strokeX?'（X'+strokeX+'）':'')};
- if(/横中ぐり/.test(name))return {hours:formula(60,0.06,strokeX,130,90,240),basis:'横中ぐり 60+0.06×X'+(strokeX?'（X'+strokeX+'）':'')};
+ if(/ワイヤーカット/.test(name))return {hours:formula(30,0.06,strokeX,65,40,120),basis:'ワイヤーカット 30+0.06×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
+ if(/放電/.test(name))return {hours:formula(25,0.07,strokeX,60,35,110),basis:'放電 25+0.07×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
+ if(/横中ぐり/.test(name))return {hours:formula(60,0.06,strokeX,130,90,240),basis:'横中ぐり 60+0.06×X'+(strokeX?'（X'+strokeX+'）':'（大きさ不明→標準）')};
  if(/研削|研磨|ホーニング/.test(name)){
   var gh=formula(30,0.05,Math.max(table,center),65,35,140);
-  return {hours:gh,basis:'研削/研磨 30+0.05×大きさ'+(table?'（テーブル'+table+'）':'')+(center?'（心間'+center+'）':'')};
+  return {hours:gh,basis:'研削/研磨 30+0.05×大きさ'+(table?'（テーブル'+table+'）':'')+(center?'（心間'+center+'）':'')+(!table&&!center?'（大きさ不明→標準）':'')};
  }
  if(/プレス|シャーリング|ベンダー|レーザー|タレットパンチ/.test(name))
-  return {hours:formula(30,0.35,ton,60,30,150),basis:'板金 30+0.35×トン数'+(ton?'（'+ton+'t）':'')};
+  return {hours:formula(30,0.35,ton,60,30,150),basis:'板金 30+0.35×トン数'+(ton?'（'+ton+'t）':'（大きさ不明→標準）')};
  if(/測定|投影|顕微鏡|硬度計|三次元/.test(name))return {hours:16,basis:'測定機器（標準16）'};
  if(/コンプレッサー/.test(name))return {hours:20,basis:'コンプレッサー（標準20）'};
  if(/ボール盤|タッピング盤|ペンチレース|グラインダー|面取り|溶接|工具研削|小型/.test(name))
   return {hours:12,basis:'小型機（標準12）'};
  if(/旋盤|フライス|ボール盤|ホブ|ブローチ|スロッター|彫刻/.test(name)){
   var uh=formula(12,0.025,Math.max(table,center,swing),30,15,70);
-  return {hours:uh,basis:'汎用機'+(table?' テーブル'+table:'')+(center?' 心間'+center:'')};
+  return {hours:uh,basis:'汎用機 12+0.025×大きさ'+(table?'（テーブル'+table+'）':'')+(center?'（心間'+center+'）':'')+(swing&&!table&&!center?'（振り'+swing+'）':'')+(!table&&!center&&!swing?'（大きさ不明→標準）':'')};
  }
  if(info.type==='Tool')return {hours:12,basis:'工具/小型（標準12）'};
  return {hours:40,basis:'その他機械（標準40）'};
