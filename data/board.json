@@ -172,12 +172,6 @@
       "active": true
     },
     {
-      "id": "tanaka",
-      "name": "田中",
-      "role": "worker",
-      "active": true
-    },
-    {
       "id": "sato",
       "name": "佐藤",
       "role": "worker",
