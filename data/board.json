@@ -194,6 +194,14 @@
       "personName": "管理者",
       "code": "P008000",
       "hours": 1
+    },
+    {
+      "id": "mxr3wh404i7e4",
+      "when": "2026-12-17 14:16",
+      "personId": "kanri",
+      "personName": "管理者",
+      "code": "P008000",
+      "hours": 8
     }
   ],
   "settings": {
