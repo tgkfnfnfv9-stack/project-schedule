@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009282",
+      "type": "Machine",
+      "name": "立型マシニングセンター",
+      "maker": "森精機",
+      "model": "CMX-600V",
+      "stdHours": 70,
+      "stdBasis": "マシニング 40+0.05×X（X600）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P009395",
       "type": "Machine",
       "name": "横型マシニングセンター",
@@ -607,6 +619,26 @@
       "personName": "タイミー",
       "by": "sanjay",
       "byName": "サンジェイ",
+      "count": 1,
+      "each": 7.5,
+      "hours": 7.5
+    },
+    {
+      "id": "mxsqgqf8kswgm",
+      "personId": "raimu",
+      "personName": "来夢",
+      "hours": 8,
+      "when": "2026-12-18 17:35",
+      "code": "P009282"
+    },
+    {
+      "when": "2026-12-18 17:35",
+      "code": "P009282",
+      "id": "mxsqgqf8cvrx7",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "raimu",
+      "byName": "来夢",
       "count": 1,
       "each": 7.5,
       "hours": 7.5
