@@ -8,9 +8,12 @@
       "model": "C188497",
       "stdHours": 12,
       "stdBasis": "小型機（標準12）",
-      "status": "doing",
+      "status": "done",
       "baseHours": 0,
-      "note": "新規"
+      "note": "完了（篠崎）",
+      "completedAt": "2026-12-18",
+      "completedBy": "yuki",
+      "completedByName": "篠崎"
     },
     {
       "code": "P009374",
