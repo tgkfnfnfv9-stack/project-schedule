@@ -364,6 +364,14 @@
       "hours": 2,
       "when": "2026-12-18 16:52",
       "code": "C188497"
+    },
+    {
+      "id": "mxsp0f7kjx9kh",
+      "personId": "basnet",
+      "personName": "バスネット",
+      "hours": 8,
+      "when": "2026-12-18 16:54",
+      "code": "P009374"
     }
   ],
   "settings": {
