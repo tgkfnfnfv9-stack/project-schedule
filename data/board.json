@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C181827",
+      "type": "Tool",
+      "name": "カシメ機",
+      "maker": "COPAL",
+      "model": "CRM-40E",
+      "stdHours": 12,
+      "stdBasis": "小型機（標準12）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P008779",
       "type": "Machine",
       "name": "タッピングセンター",
@@ -217,6 +229,14 @@
       "hours": 4,
       "when": "2026-12-17 17:01",
       "code": "P008779"
+    },
+    {
+      "id": "mxs91v8w2fru3",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 1,
+      "when": "2026-12-18 09:28",
+      "code": "C181827"
     }
   ],
   "settings": {
