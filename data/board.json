@@ -375,6 +375,32 @@
       "hours": 8,
       "when": "2026-12-18 16:54",
       "code": "P009374"
+    },
+    {
+      "id": "mxsp6phth1vcy",
+      "personId": "sakata",
+      "personName": "坂田",
+      "hours": 2,
+      "when": "2026-12-18 16:59",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "",
+      "code": ""
+    },
+    {
+      "when": "2026-12-18 16:59",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "",
+      "code": "",
+      "id": "mxsp6phuggkj2",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "sakata",
+      "byName": "坂田",
+      "count": 1,
+      "each": 5,
+      "hours": 5
     }
   ],
   "settings": {
