@@ -240,6 +240,18 @@
       "hours": 1,
       "when": "2026-12-18 09:28",
       "code": "C181827"
+    },
+    {
+      "when": "2026-12-18 10:16",
+      "code": "P009431",
+      "id": "mxsarr6kq7vq9",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "kanri",
+      "byName": "管理者",
+      "count": 1,
+      "each": 7.5,
+      "hours": 7.5
     }
   ],
   "settings": {
