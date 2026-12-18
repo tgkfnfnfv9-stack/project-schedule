@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009395",
+      "type": "Machine",
+      "name": "横型マシニングセンター",
+      "maker": "OKK",
+      "model": "PM400Ⅲ",
+      "stdHours": 115,
+      "stdBasis": "横型マシニング 55+0.06×X（大きさ不明→標準）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P009461",
       "type": "Machine",
       "name": "ドリリングセンター",
@@ -570,6 +582,14 @@
       "count": 1,
       "each": 7.5,
       "hours": 7.5
+    },
+    {
+      "id": "mxsqg6780n7bu",
+      "personId": "dara",
+      "personName": "ダラ",
+      "hours": 7,
+      "when": "2026-12-18 17:35",
+      "code": "P009395"
     }
   ],
   "settings": {
