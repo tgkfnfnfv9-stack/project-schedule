@@ -590,6 +590,26 @@
       "hours": 7,
       "when": "2026-12-18 17:35",
       "code": "P009395"
+    },
+    {
+      "id": "mxsqg8i7pplm9",
+      "personId": "sanjay",
+      "personName": "サンジェイ",
+      "hours": 8,
+      "when": "2026-12-18 17:35",
+      "code": "P009431"
+    },
+    {
+      "when": "2026-12-18 17:35",
+      "code": "P009431",
+      "id": "mxsqg8i7lz91w",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "sanjay",
+      "byName": "サンジェイ",
+      "count": 1,
+      "each": 7.5,
+      "hours": 7.5
     }
   ],
   "settings": {
