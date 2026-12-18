@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009336",
+      "type": "Machine",
+      "name": "ＮＣ放電加工機",
+      "maker": "三菱電機",
+      "model": "EA8PVM",
+      "stdHours": 60,
+      "stdBasis": "放電 25+0.07×X（大きさ不明→標準）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C182736",
       "type": "Tool",
       "name": "超音波洗浄機",
@@ -272,6 +284,14 @@
       "hours": 0.5,
       "when": "2026-12-18 10:16",
       "code": "C182736"
+    },
+    {
+      "id": "mxsbrga8qmfxq",
+      "personId": "kanri",
+      "personName": "管理者",
+      "hours": 8,
+      "when": "2026-12-18 10:43",
+      "code": "P009336"
     }
   ],
   "settings": {
