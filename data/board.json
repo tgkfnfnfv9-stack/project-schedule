@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009374",
+      "type": "Machine",
+      "name": "ＮＣワイヤーカット",
+      "maker": "三菱電機",
+      "model": "MV1200R",
+      "stdHours": 65,
+      "stdBasis": "ワイヤーカット 30+0.06×X（大きさ不明→標準）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C186472",
       "type": "Tool",
       "name": "テーブルスポット溶接機",
@@ -318,6 +330,14 @@
       "hours": 3,
       "when": "2026-12-18 14:43",
       "code": "C186472"
+    },
+    {
+      "id": "mxsowliknkni2",
+      "personId": "dora",
+      "personName": "ドラ",
+      "hours": 8,
+      "when": "2026-12-18 16:51",
+      "code": "P009374"
     }
   ],
   "settings": {
