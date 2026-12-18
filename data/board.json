@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009461",
+      "type": "Machine",
+      "name": "ドリリングセンター",
+      "maker": "ファナック",
+      "model": "α-T14iEL",
+      "stdHours": 75,
+      "stdBasis": "ドリリング/セル 45+0.05×X（大きさ不明→標準）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P006860",
       "type": "Machine",
       "name": "ＮＣ旋盤",
@@ -520,6 +532,18 @@
       "hours": 8,
       "when": "2026-12-18 17:31",
       "code": "P006860"
+    },
+    {
+      "when": "2026-12-18 17:32",
+      "code": "P009461",
+      "id": "mxsqd567xcaqf",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "sakata",
+      "byName": "坂田",
+      "count": 1,
+      "each": 2.5,
+      "hours": 2.5
     }
   ],
   "settings": {
