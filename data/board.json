@@ -401,6 +401,26 @@
       "count": 1,
       "each": 5,
       "hours": 5
+    },
+    {
+      "id": "mxspa8qnpase2",
+      "personId": "sakata",
+      "personName": "坂田",
+      "hours": 5,
+      "when": "2026-12-18 17:02",
+      "code": "P009203"
+    },
+    {
+      "when": "2026-12-18 17:02",
+      "code": "P009203",
+      "id": "mxspa8qnyvuzg",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "sakata",
+      "byName": "坂田",
+      "count": 1,
+      "each": 5.5,
+      "hours": 5.5
     }
   ],
   "settings": {
