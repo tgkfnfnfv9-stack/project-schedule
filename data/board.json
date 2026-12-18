@@ -108,13 +108,13 @@
       "model": "TC-R2A",
       "stdHours": 110,
       "stdBasis": "手で設定・鈴木",
-      "status": "doing",
+      "status": "done",
       "baseHours": 81.5,
-      "note": "再掃除",
+      "note": "完了（坂田）",
       "stdOverride": true,
-      "completedAt": "",
-      "completedBy": "",
-      "completedByName": ""
+      "completedAt": "2026-12-18",
+      "completedBy": "sakata",
+      "completedByName": "坂田"
     },
     {
       "code": "P008974",
