@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C186472",
+      "type": "Tool",
+      "name": "テーブルスポット溶接機",
+      "maker": "アマダ",
+      "model": "ID-40-ST",
+      "stdHours": 12,
+      "stdBasis": "小型機（標準12）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C188504",
       "type": "Tool",
       "name": "リベッティングマシン",
@@ -298,6 +310,14 @@
       "hours": 1,
       "when": "2026-12-18 10:46",
       "code": "C188504"
+    },
+    {
+      "id": "mxskaxq5bboog",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 3,
+      "when": "2026-12-18 14:43",
+      "code": "C186472"
     }
   ],
   "settings": {
