@@ -35,9 +35,12 @@
       "model": "MV1200R",
       "stdHours": 65,
       "stdBasis": "ワイヤーカット 30+0.06×X（大きさ不明→標準）",
-      "status": "doing",
+      "status": "done",
       "baseHours": 0,
-      "note": "新規"
+      "note": "完了（ドラ）",
+      "completedAt": "2026-12-18",
+      "completedBy": "dora",
+      "completedByName": "ドラ"
     },
     {
       "code": "C186472",
