@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C188497",
+      "type": "Tool",
+      "name": "工具研削盤",
+      "maker": "不明",
+      "model": "C188497",
+      "stdHours": 12,
+      "stdBasis": "小型機（標準12）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P009374",
       "type": "Machine",
       "name": "ＮＣワイヤーカット",
@@ -338,6 +350,14 @@
       "hours": 8,
       "when": "2026-12-18 16:51",
       "code": "P009374"
+    },
+    {
+      "id": "mxsoxx8spuswa",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 2,
+      "when": "2026-12-18 16:52",
+      "code": "C188497"
     }
   ],
   "settings": {
