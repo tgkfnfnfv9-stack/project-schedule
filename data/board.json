@@ -1,6 +1,33 @@
 {
   "machines": [
     {
+      "code": "C188497",
+      "type": "Tool",
+      "name": "工具研削盤",
+      "maker": "不明",
+      "model": "C188497",
+      "stdHours": 12,
+      "stdBasis": "小型機（標準12）",
+      "status": "done",
+      "baseHours": 0,
+      "note": "完了（篠崎）",
+      "completedAt": "2026-12-18",
+      "completedBy": "yuki",
+      "completedByName": "篠崎"
+    },
+    {
+      "code": "P009374",
+      "type": "Machine",
+      "name": "ＮＣワイヤーカット",
+      "maker": "三菱電機",
+      "model": "MV1200R",
+      "stdHours": 65,
+      "stdBasis": "ワイヤーカット 30+0.06×X（大きさ不明→標準）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C186472",
       "type": "Tool",
       "name": "テーブルスポット溶接機",
@@ -8,9 +35,12 @@
       "model": "ID-40-ST",
       "stdHours": 12,
       "stdBasis": "小型機（標準12）",
-      "status": "doing",
+      "status": "done",
       "baseHours": 0,
-      "note": "新規"
+      "note": "完了（篠崎）",
+      "completedAt": "2026-12-18",
+      "completedBy": "yuki",
+      "completedByName": "篠崎"
     },
     {
       "code": "C188504",
@@ -78,10 +108,13 @@
       "model": "TC-R2A",
       "stdHours": 110,
       "stdBasis": "手で設定・鈴木",
-      "status": "doing",
+      "status": "done",
       "baseHours": 81.5,
-      "note": "新規",
-      "stdOverride": true
+      "note": "完了（坂田）",
+      "stdOverride": true,
+      "completedAt": "2026-12-18",
+      "completedBy": "sakata",
+      "completedByName": "坂田"
     },
     {
       "code": "P008974",
@@ -318,6 +351,76 @@
       "hours": 3,
       "when": "2026-12-18 14:43",
       "code": "C186472"
+    },
+    {
+      "id": "mxsowliknkni2",
+      "personId": "dora",
+      "personName": "ドラ",
+      "hours": 8,
+      "when": "2026-12-18 16:51",
+      "code": "P009374"
+    },
+    {
+      "id": "mxsoxx8spuswa",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 2,
+      "when": "2026-12-18 16:52",
+      "code": "C188497"
+    },
+    {
+      "id": "mxsp0f7kjx9kh",
+      "personId": "basnet",
+      "personName": "バスネット",
+      "hours": 8,
+      "when": "2026-12-18 16:54",
+      "code": "P009374"
+    },
+    {
+      "id": "mxsp6phth1vcy",
+      "personId": "sakata",
+      "personName": "坂田",
+      "hours": 2,
+      "when": "2026-12-18 16:59",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "",
+      "code": ""
+    },
+    {
+      "when": "2026-12-18 16:59",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "",
+      "code": "",
+      "id": "mxsp6phuggkj2",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "sakata",
+      "byName": "坂田",
+      "count": 1,
+      "each": 5,
+      "hours": 5
+    },
+    {
+      "id": "mxspa8qnpase2",
+      "personId": "sakata",
+      "personName": "坂田",
+      "hours": 5,
+      "when": "2026-12-18 17:02",
+      "code": "P009203"
+    },
+    {
+      "when": "2026-12-18 17:02",
+      "code": "P009203",
+      "id": "mxspa8qnyvuzg",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "sakata",
+      "byName": "坂田",
+      "count": 1,
+      "each": 5.5,
+      "hours": 5.5
     }
   ],
   "settings": {
