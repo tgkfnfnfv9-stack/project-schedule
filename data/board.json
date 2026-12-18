@@ -141,6 +141,12 @@
       "name": "バスネット",
       "role": "worker",
       "active": true
+    },
+    {
+      "id": "yuki",
+      "name": "篠崎",
+      "role": "worker",
+      "active": true
     }
   ],
   "records": [
