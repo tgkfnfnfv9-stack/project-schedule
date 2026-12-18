@@ -401,14 +401,6 @@
       "count": 1,
       "each": 5,
       "hours": 5
-    },
-    {
-      "id": "mxsp7r4lpxsmy",
-      "personId": "sakata",
-      "personName": "坂田",
-      "hours": 5,
-      "when": "2026-12-18 17:00",
-      "code": "P009203"
     }
   ],
   "settings": {
