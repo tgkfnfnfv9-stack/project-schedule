@@ -421,6 +421,17 @@
       "count": 1,
       "each": 5.5,
       "hours": 5.5
+    },
+    {
+      "id": "mxsq5gurk2hur",
+      "personId": "suzuki",
+      "personName": "鈴木",
+      "hours": 4,
+      "when": "2026-12-18 17:26",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "移動、カバー作製",
+      "code": ""
     }
   ],
   "settings": {
