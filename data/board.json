@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C182736",
+      "type": "Tool",
+      "name": "超音波洗浄機",
+      "maker": "アズワン",
+      "model": "MUC-63D",
+      "stdHours": 4,
+      "stdBasis": "工具・小物（標準4）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C181827",
       "type": "Tool",
       "name": "カシメ機",
@@ -252,6 +264,14 @@
       "count": 1,
       "each": 7.5,
       "hours": 7.5
+    },
+    {
+      "id": "mxsaso7p8lnd9",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 0.5,
+      "when": "2026-12-18 10:16",
+      "code": "C182736"
     }
   ],
   "settings": {
