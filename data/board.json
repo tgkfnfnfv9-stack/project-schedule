@@ -464,6 +464,17 @@
       "count": 1,
       "each": 8,
       "hours": 8
+    },
+    {
+      "id": "mxsq76uvt562o",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 0.5,
+      "when": "2026-12-18 17:28",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "",
+      "code": ""
     }
   ],
   "settings": {
