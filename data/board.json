@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P006860",
+      "type": "Machine",
+      "name": "ＮＣ旋盤",
+      "maker": "高松機械工業",
+      "model": "X-10",
+      "stdHours": 75,
+      "stdBasis": "NC旋盤 35+0.09×振り（大きさ不明→標準）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C188497",
       "type": "Tool",
       "name": "工具研削盤",
@@ -443,6 +455,26 @@
       "task": "片付け・整理",
       "note": "",
       "code": ""
+    },
+    {
+      "id": "mxsq69i2pqdzf",
+      "personId": "paneru",
+      "personName": "パネル",
+      "hours": 8,
+      "when": "2026-12-18 17:27",
+      "code": "P006860"
+    },
+    {
+      "when": "2026-12-18 17:27",
+      "code": "P006860",
+      "id": "mxsq69i2eh129",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "paneru",
+      "byName": "パネル",
+      "count": 1,
+      "each": 8,
+      "hours": 8
     }
   ],
   "settings": {
