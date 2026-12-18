@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C188504",
+      "type": "Tool",
+      "name": "リベッティングマシン",
+      "maker": "ブラザー",
+      "model": "BR1-103",
+      "stdHours": 4,
+      "stdBasis": "工具・小物（標準4）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C182736",
       "type": "Tool",
       "name": "超音波洗浄機",
@@ -272,6 +284,14 @@
       "hours": 0.5,
       "when": "2026-12-18 10:16",
       "code": "C182736"
+    },
+    {
+      "id": "mxsbu6y3shwtk",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 1,
+      "when": "2026-12-18 10:46",
+      "code": "C188504"
     }
   ],
   "settings": {
