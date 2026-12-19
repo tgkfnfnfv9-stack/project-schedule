@@ -670,6 +670,14 @@
       "hours": 7,
       "when": "2026-12-19 16:25",
       "code": "P009319"
+    },
+    {
+      "id": "mxu3jfmscl4eq",
+      "personId": "dara",
+      "personName": "ダラ",
+      "hours": 7,
+      "when": "2026-12-19 16:29",
+      "code": "P009395"
     }
   ],
   "settings": {
