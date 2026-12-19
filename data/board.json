@@ -662,6 +662,14 @@
       "hours": 7,
       "when": "2026-12-19 16:24",
       "code": "P009319"
+    },
+    {
+      "id": "mxu3dxtus5vjk",
+      "personId": "basnet",
+      "personName": "バスネット",
+      "hours": 7,
+      "when": "2026-12-19 16:25",
+      "code": "P009319"
     }
   ],
   "settings": {
