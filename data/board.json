@@ -694,6 +694,14 @@
       "hours": 7,
       "when": "2026-12-19 16:32",
       "code": "P008960"
+    },
+    {
+      "id": "mxu3pr3h8enex",
+      "personId": "sanjay",
+      "personName": "サンジェイ",
+      "hours": 4,
+      "when": "2026-12-19 16:34",
+      "code": "P009431"
     }
   ],
   "settings": {
