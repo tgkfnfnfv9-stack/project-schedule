@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009319",
+      "type": "Machine",
+      "name": "立型マシニングセンター",
+      "maker": "森精機",
+      "model": "NV5000α1A/40",
+      "stdHours": 80,
+      "stdBasis": "マシニング 40+0.05×X（X800）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P009282",
       "type": "Machine",
       "name": "立型マシニングセンター",
@@ -642,6 +654,14 @@
       "count": 1,
       "each": 7.5,
       "hours": 7.5
+    },
+    {
+      "id": "mxu3diegzy3by",
+      "personId": "dora",
+      "personName": "ドラ",
+      "hours": 7,
+      "when": "2026-12-19 16:24",
+      "code": "P009319"
     }
   ],
   "settings": {
