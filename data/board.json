@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009365",
+      "type": "Machine",
+      "name": "複合ＮＣ旋盤",
+      "maker": "ヤマザキマザック",
+      "model": "INTEGREX100SY",
+      "stdHours": 75,
+      "stdBasis": "NC旋盤 35+0.09×振り（大きさ不明→標準）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P009319",
       "type": "Machine",
       "name": "立型マシニングセンター",
@@ -702,6 +714,14 @@
       "hours": 4,
       "when": "2026-12-19 16:34",
       "code": "P009431"
+    },
+    {
+      "id": "mxu3qph0qm02t",
+      "personId": "sanjay",
+      "personName": "サンジェイ",
+      "hours": 2,
+      "when": "2026-12-19 16:34",
+      "code": "P009365"
     }
   ],
   "settings": {
