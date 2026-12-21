@@ -844,6 +844,32 @@
       "count": 1,
       "each": 7.5,
       "hours": 7.5
+    },
+    {
+      "id": "mxx0suz1x23uo",
+      "personId": "dara",
+      "personName": "ダラ",
+      "hours": 1,
+      "when": "2026-12-21 17:35",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "",
+      "code": ""
+    },
+    {
+      "when": "2026-12-21 17:35",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "",
+      "code": "",
+      "id": "mxx0suz19qqrf",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "dara",
+      "byName": "ダラ",
+      "count": 1,
+      "each": 1,
+      "hours": 1
     }
   ],
   "settings": {
