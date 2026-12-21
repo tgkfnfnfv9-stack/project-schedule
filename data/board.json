@@ -813,6 +813,17 @@
       "hours": 8,
       "when": "2026-12-21 17:24",
       "code": "P009461"
+    },
+    {
+      "id": "mxx0ekybbgbcm",
+      "personId": "suzuki",
+      "personName": "鈴木",
+      "hours": 1,
+      "when": "2026-12-21 17:24",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "移動",
+      "code": ""
     }
   ],
   "settings": {
