@@ -870,6 +870,26 @@
       "count": 1,
       "each": 1,
       "hours": 1
+    },
+    {
+      "id": "mxx0tfs07y6k6",
+      "personId": "dara",
+      "personName": "ダラ",
+      "hours": 1,
+      "when": "2026-12-21 17:36",
+      "code": "P009395"
+    },
+    {
+      "when": "2026-12-21 17:36",
+      "code": "P009395",
+      "id": "mxx0tfs0no6nn",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "dara",
+      "byName": "ダラ",
+      "count": 6,
+      "each": 1,
+      "hours": 6
     }
   ],
   "settings": {
