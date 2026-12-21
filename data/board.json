@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C186224",
+      "type": "Tool",
+      "name": "ペンチレース",
+      "maker": "高松機械工業",
+      "model": "T850K",
+      "stdHours": 12,
+      "stdBasis": "小型機（標準12）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P009365",
       "type": "Machine",
       "name": "複合ＮＣ旋盤",
@@ -722,6 +734,14 @@
       "hours": 2,
       "when": "2026-12-19 16:34",
       "code": "P009365"
+    },
+    {
+      "id": "mxwjl9tvlbyq1",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 1.5,
+      "when": "2026-12-21 09:34",
+      "code": "C186224"
     }
   ],
   "settings": {
