@@ -574,21 +574,6 @@
       "code": ""
     },
     {
-      "when": "2026-12-18 17:30",
-      "kind": "other",
-      "task": "片付け・整理",
-      "note": "",
-      "code": "",
-      "id": "mxsq9q4esfuh5",
-      "personId": "timee",
-      "personName": "タイミー",
-      "by": "sakata",
-      "byName": "坂田",
-      "count": 1,
-      "each": 2.5,
-      "hours": 2.5
-    },
-    {
       "id": "mxsqbgxrcun9f",
       "personId": "daharu",
       "personName": "ダハル",
