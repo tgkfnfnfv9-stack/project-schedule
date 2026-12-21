@@ -96,11 +96,12 @@
       "name": "立型マシニングセンター",
       "maker": "森精機",
       "model": "CMX-600V",
-      "stdHours": 70,
-      "stdBasis": "マシニング 40+0.05×X（X600）",
+      "stdHours": 96,
+      "stdBasis": "手で設定・鈴木",
       "status": "doing",
       "baseHours": 0,
-      "note": "新規"
+      "note": "新規",
+      "stdOverride": true
     },
     {
       "code": "P009395",
