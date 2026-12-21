@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C188520",
+      "type": "Tool",
+      "name": "ツールキャビネット",
+      "maker": "サカエ",
+      "model": "C188520",
+      "stdHours": 4,
+      "stdBasis": "小物（標準4）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "P008909",
       "type": "Machine",
       "name": "立型マシニングセンター",
@@ -726,6 +738,14 @@
       "hours": 3.5,
       "when": "2026-12-21 11:59",
       "code": "P008909"
+    },
+    {
+      "id": "mxwtdpqw0bwpv",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 1.5,
+      "when": "2026-12-21 14:08",
+      "code": "C188520"
     }
   ],
   "settings": {
