@@ -777,6 +777,26 @@
       "hours": 8,
       "when": "2026-12-21 17:23",
       "code": "P008779"
+    },
+    {
+      "id": "mxx0ci4mirj3t",
+      "personId": "paneru",
+      "personName": "パネル",
+      "hours": 8,
+      "when": "2026-12-21 17:23",
+      "code": "P008960"
+    },
+    {
+      "when": "2026-12-21 17:23",
+      "code": "P008960",
+      "id": "mxx0ci4mm3gft",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "paneru",
+      "byName": "パネル",
+      "count": 2,
+      "each": 7.5,
+      "hours": 15
     }
   ],
   "settings": {
