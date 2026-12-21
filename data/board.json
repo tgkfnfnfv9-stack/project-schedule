@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P009103",
+      "type": "Machine",
+      "name": "立型マシニングセンター",
+      "maker": "牧野フライス製作所",
+      "model": "V33",
+      "stdHours": 70,
+      "stdBasis": "マシニング 40+0.05×X（X600）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C189545",
       "type": "Tool",
       "name": "自動送り付ボール盤",
@@ -889,6 +901,26 @@
       "byName": "ダラ",
       "count": 6,
       "each": 1,
+      "hours": 6
+    },
+    {
+      "id": "mxx0uw6nqanct",
+      "personId": "dara",
+      "personName": "ダラ",
+      "hours": 6,
+      "when": "2026-12-21 17:37",
+      "code": "P009103"
+    },
+    {
+      "when": "2026-12-21 17:37",
+      "code": "P009103",
+      "id": "mxx0uw6n48k7i",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "dara",
+      "byName": "ダラ",
+      "count": 1,
+      "each": 6,
       "hours": 6
     }
   ],
