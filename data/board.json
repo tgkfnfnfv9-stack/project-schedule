@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "P008909",
+      "type": "Machine",
+      "name": "立型マシニングセンター",
+      "maker": "森精機",
+      "model": "NV5000α1A/40",
+      "stdHours": 80,
+      "stdBasis": "マシニング 40+0.05×X（X800）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C186224",
       "type": "Tool",
       "name": "ペンチレース",
@@ -706,6 +718,14 @@
       "count": 1,
       "each": 7.5,
       "hours": 7.5
+    },
+    {
+      "id": "mxwoss13lkcnu",
+      "personId": "dora",
+      "personName": "ドラ",
+      "hours": 3.5,
+      "when": "2026-12-21 11:59",
+      "code": "P008909"
     }
   ],
   "settings": {
