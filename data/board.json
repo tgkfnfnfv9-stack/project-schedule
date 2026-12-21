@@ -255,10 +255,13 @@
       "model": "VM4Ⅲ",
       "stdHours": 96,
       "stdBasis": "手で設定・鈴木",
-      "status": "doing",
+      "status": "done",
       "baseHours": 31.5,
-      "note": "新規",
-      "stdOverride": true
+      "note": "完了（管理者）",
+      "stdOverride": true,
+      "completedAt": "2026-12-21",
+      "completedBy": "kanri",
+      "completedByName": "管理者"
     }
   ],
   "people": [
