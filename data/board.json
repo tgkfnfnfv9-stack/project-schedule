@@ -712,17 +712,6 @@
       "count": 1,
       "each": 7.5,
       "hours": 7.5
-    },
-    {
-      "id": "mxwkn0ke890j5",
-      "personId": "kanri",
-      "personName": "管理者",
-      "hours": 1,
-      "when": "2026-12-21 10:03",
-      "kind": "other",
-      "task": "片付け・整理",
-      "note": "",
-      "code": ""
     }
   ],
   "settings": {
