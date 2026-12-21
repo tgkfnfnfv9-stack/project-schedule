@@ -769,6 +769,14 @@
       "hours": 5,
       "when": "2026-12-21 17:15",
       "code": "C189545"
+    },
+    {
+      "id": "mxx0cdoz08620",
+      "personId": "suzuki",
+      "personName": "鈴木",
+      "hours": 8,
+      "when": "2026-12-21 17:23",
+      "code": "P008779"
     }
   ],
   "settings": {
