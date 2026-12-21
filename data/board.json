@@ -789,6 +789,14 @@
       "count": 2,
       "each": 7.5,
       "hours": 15
+    },
+    {
+      "id": "mxx0dg99qiqbb",
+      "personId": "suzuki",
+      "personName": "鈴木",
+      "hours": 7,
+      "when": "2026-12-21 17:23",
+      "code": "P008779"
     }
   ],
   "settings": {
