@@ -805,6 +805,14 @@
       "hours": 8,
       "when": "2026-12-21 17:24",
       "code": "P008960"
+    },
+    {
+      "id": "mxx0egk2xhufi",
+      "personId": "sakata",
+      "personName": "坂田",
+      "hours": 8,
+      "when": "2026-12-21 17:24",
+      "code": "P009461"
     }
   ],
   "settings": {
