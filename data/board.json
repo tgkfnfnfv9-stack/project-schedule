@@ -824,6 +824,26 @@
       "task": "片付け・整理",
       "note": "移動",
       "code": ""
+    },
+    {
+      "id": "mxx0rnuy8ppws",
+      "personId": "raimu",
+      "personName": "来夢",
+      "hours": 8,
+      "when": "2026-12-21 17:35",
+      "code": "P009282"
+    },
+    {
+      "when": "2026-12-21 17:35",
+      "code": "P009282",
+      "id": "mxx0rnuywwm7x",
+      "personId": "timee",
+      "personName": "タイミー",
+      "by": "raimu",
+      "byName": "来夢",
+      "count": 1,
+      "each": 7.5,
+      "hours": 7.5
     }
   ],
   "settings": {
