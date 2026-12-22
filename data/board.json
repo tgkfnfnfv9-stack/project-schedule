@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C188795",
+      "type": "Tool",
+      "name": "ミストコレクター",
+      "maker": "アマノ",
+      "model": "EM-15eⅡ",
+      "stdHours": 8,
+      "stdBasis": "周辺機器（標準8）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C188804",
       "type": "Tool",
       "name": "ミストコレクター",
@@ -934,6 +946,14 @@
       "hours": 2,
       "when": "2026-12-22 14:51",
       "code": "C188804"
+    },
+    {
+      "id": "mxydqu43sie12",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 1.5,
+      "when": "2026-12-22 16:26",
+      "code": "C188795"
     }
   ],
   "settings": {
