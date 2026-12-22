@@ -900,6 +900,14 @@
       "count": 1,
       "each": 6,
       "hours": 6
+    },
+    {
+      "id": "mxy3dfhf7r7x6",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 3.5,
+      "when": "2026-12-22 11:35",
+      "code": "C189545"
     }
   ],
   "settings": {
