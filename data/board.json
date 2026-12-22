@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C190434",
+      "type": "Tool",
+      "name": "ツールプリセッター",
+      "maker": "シチズン",
+      "model": "TP1000",
+      "stdHours": 16,
+      "stdBasis": "測定機器（標準16）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C188802",
       "type": "Tool",
       "name": "ミストコレクター",
@@ -977,6 +989,14 @@
       "hours": 0.5,
       "when": "2026-12-22 17:12",
       "code": "C188802"
+    },
+    {
+      "id": "mxyfflgtzrlbb",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 0.5,
+      "when": "2026-12-22 17:13",
+      "code": "C190434"
     }
   ],
   "settings": {
