@@ -8,9 +8,12 @@
       "model": "EM-15eⅡ",
       "stdHours": 8,
       "stdBasis": "周辺機器（標準8）",
-      "status": "doing",
+      "status": "done",
       "baseHours": 0,
-      "note": "新規"
+      "note": "完了（篠崎）",
+      "completedAt": "2026-12-22",
+      "completedBy": "yuki",
+      "completedByName": "篠崎"
     },
     {
       "code": "P009103",
