@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C190557",
+      "type": "Tool",
+      "name": "ファインカット",
+      "maker": "平和テクニカ",
+      "model": "HS-45AC",
+      "stdHours": 4,
+      "stdBasis": "工具・小物（標準4）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C190434",
       "type": "Tool",
       "name": "ツールプリセッター",
@@ -1008,6 +1020,14 @@
       "hours": 2,
       "when": "2026-12-23 13:32",
       "code": "C190434"
+    },
+    {
+      "id": "mxzv0ceckthgc",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 3.5,
+      "when": "2026-12-23 17:17",
+      "code": "C190557"
     }
   ],
   "settings": {
