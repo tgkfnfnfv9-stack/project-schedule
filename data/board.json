@@ -1031,6 +1031,17 @@
       "hours": 3.5,
       "when": "2026-12-23 17:17",
       "code": "C190557"
+    },
+    {
+      "id": "mxzv474970rim",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 1.5,
+      "when": "2026-12-23 17:20",
+      "kind": "other",
+      "task": "片付け・整理",
+      "note": "",
+      "code": ""
     }
   ],
   "settings": {
