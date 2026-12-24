@@ -23,9 +23,12 @@
       "model": "HS-45AC",
       "stdHours": 4,
       "stdBasis": "工具・小物（標準4）",
-      "status": "doing",
+      "status": "done",
       "baseHours": 0,
-      "note": "新規"
+      "note": "完了（篠崎）",
+      "completedAt": "2026-12-24",
+      "completedBy": "yuki",
+      "completedByName": "篠崎"
     },
     {
       "code": "C190434",
