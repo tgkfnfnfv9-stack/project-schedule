@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C184059",
+      "type": "Tool",
+      "name": "サブテーブル",
+      "maker": "ナベヤ",
+      "model": "C184059",
+      "stdHours": 4,
+      "stdBasis": "工具・小物（標準4）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C190557",
       "type": "Tool",
       "name": "ファインカット",
@@ -1042,6 +1054,14 @@
       "task": "片付け・整理",
       "note": "",
       "code": ""
+    },
+    {
+      "id": "my0yoegwuujr8",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 1,
+      "when": "2026-12-24 11:47",
+      "code": "C184059"
     }
   ],
   "settings": {
