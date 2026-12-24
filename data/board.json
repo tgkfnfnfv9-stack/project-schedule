@@ -1,6 +1,18 @@
 {
   "machines": [
     {
+      "code": "C185649",
+      "type": "Tool",
+      "name": "レシプロコンプレッサー",
+      "maker": "アネスト岩田",
+      "model": "SP-15PB",
+      "stdHours": 20,
+      "stdBasis": "コンプレッサー（標準20）",
+      "status": "doing",
+      "baseHours": 0,
+      "note": "新規"
+    },
+    {
       "code": "C184059",
       "type": "Tool",
       "name": "サブテーブル",
@@ -1076,6 +1088,14 @@
       "hours": 6,
       "when": "2026-12-24 16:01",
       "code": "C190557"
+    },
+    {
+      "id": "my1a5abujjeaj",
+      "personId": "yuki",
+      "personName": "篠崎",
+      "hours": 1,
+      "when": "2026-12-24 17:08",
+      "code": "C185649"
     }
   ],
   "settings": {
